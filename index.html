@@ -157,6 +157,31 @@
                         </div>
                     </div>
                 </div>
+            </section>
+
+            <!-- ================= TAB 2: KALORI & MAKAN ================= -->
+            <section id="tab-kalori" class="tab-content hidden fade-in space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-900">Kalori & Jurnal Makan</h2>
+                        <p class="text-xs text-slate-500">Hitung kebutuhan kalori harian dan catat makananmu.</p>
+                    </div>
+                    <button onclick="resetDailyFood()" class="shrink-0 px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-all">
+                        Reset Jurnal Hari Ini
+                    </button>
+                </div>
+
+                <!-- Real-Time Calorie Warning Banner (Kalori Tab) -->
+                <div id="kalori-warning-banner" class="hidden rounded-2xl p-4 border fade-in flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <span id="kalori-warning-icon" class="text-lg shrink-0 mt-0.5">✅</span>
+                        <div class="text-xs leading-relaxed">
+                            <p id="kalori-warning-title" class="font-extrabold uppercase tracking-wider mb-0.5"></p>
+                            <p id="kalori-warning-desc" class="opacity-90"></p>
+                        </div>
+                    </div>
+                    <span id="kalori-warning-pct" class="text-lg font-extrabold shrink-0">0%</span>
+                </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <!-- Tambah Makanan Cepat -->
