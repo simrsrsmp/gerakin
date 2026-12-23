@@ -10,6 +10,7 @@ const DEFAULT_STATE = {
     targetFat: 67,
     geminiApiKey: '',
     foods: [],
+    workouts: [],
     profile: {
         name: 'Pejuang Sehat',
         gender: 'male',
@@ -118,6 +119,7 @@ function switchTab(tabName) {
         populateQuickFoodSelect();
         renderQuickChecklist();
         renderFoodLog();
+        renderWorkoutLog();
     } else if (tabName === 'profil') {
         populateProfileView();
     }
@@ -467,10 +469,87 @@ function deleteFood(id) {
 
 function resetDailyFood() {
     appState.foods = [];
+    appState.workouts = [];
     saveState();
     renderFoodLog();
+    renderWorkoutLog();
     updateDashboard();
-    showToast('Jurnal makan harian berhasil direset.');
+    showToast('Jurnal makan & olahraga harian berhasil direset.');
+}
+
+// ================= WORKOUT / ACTIVITY LOG =================
+const WORKOUT_TYPES = {
+    walk: { name: 'Jalan Kaki Santai', met: 3.5, icon: '🚶' },
+    brisk: { name: 'Jalan Cepat', met: 4.5, icon: '🏃‍♂️' },
+    jog: { name: 'Jogging / Lari Ringan', met: 7.0, icon: '🏃' },
+    run: { name: 'Lari Cepat', met: 9.8, icon: '⚡' },
+    gym: { name: 'Latihan Beban / Gym', met: 5.0, icon: '🏋️' },
+    hiit: { name: 'HIIT / Kardio Intens', met: 8.0, icon: '🔥' },
+    cycle: { name: 'Bersepeda', met: 6.0, icon: '🚴' },
+    swim: { name: 'Renang', met: 7.0, icon: '🏊' },
+    badminton: { name: 'Badminton / Futsal', met: 6.5, icon: '🏸' }
+};
+
+function addWorkoutLog(e) {
+    e.preventDefault();
+    const typeKey = document.getElementById('workout-type')?.value || 'walk';
+    const duration = Math.max(1, parseInt(document.getElementById('workout-duration')?.value, 10) || 30);
+    const meta = WORKOUT_TYPES[typeKey] || WORKOUT_TYPES.walk;
+    const weight = appState.profile?.weight || 68;
+    // Rumus standar kalori terbakar = MET * berat(kg) * durasi(jam)
+    const burned = Math.round(meta.met * weight * (duration / 60));
+
+    if (!Array.isArray(appState.workouts)) appState.workouts = [];
+    appState.workouts.unshift({
+        id: Date.now(),
+        type: typeKey,
+        name: meta.name,
+        icon: meta.icon,
+        duration,
+        burned
+    });
+    saveState();
+    renderWorkoutLog();
+    updateDashboard();
+    showToast(`${meta.icon} ${meta.name} (${duration} mnt) dicatat: -${burned} kkal!`);
+}
+
+function deleteWorkoutLog(id) {
+    if (!Array.isArray(appState.workouts)) return;
+    appState.workouts = appState.workouts.filter(w => w.id !== id);
+    saveState();
+    renderWorkoutLog();
+    updateDashboard();
+    showToast('Aktivitas olahraga dihapus.');
+}
+
+function renderWorkoutLog() {
+    const list = document.getElementById('workout-log-list');
+    const badge = document.getElementById('workout-total-badge');
+    const workouts = Array.isArray(appState.workouts) ? appState.workouts : [];
+    const totalBurned = workouts.reduce((sum, w) => sum + (Number(w.burned) || 0), 0);
+
+    if (badge) badge.textContent = `${totalBurned} kkal terbakar`;
+    if (!list) return;
+
+    if (workouts.length === 0) {
+        list.innerHTML = `<div class="text-center py-4 text-xs text-slate-400">Belum ada aktivitas olahraga yang dicatat hari ini.</div>`;
+        return;
+    }
+
+    list.innerHTML = workouts.map(w => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-orange-50 border border-orange-200">
+            <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-900 truncate">${w.icon || '🔥'} ${w.name}</p>
+                <p class="text-[11px] text-slate-600 mt-0.5">
+                    Durasi: <strong>${w.duration} menit</strong> • <span class="text-orange-700 font-bold">-${w.burned} kkal</span>
+                </p>
+            </div>
+            <button onclick="deleteWorkoutLog(${w.id})" class="shrink-0 p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Hapus">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+        </div>
+    `).join('');
 }
 
 function renderFoodLog() {
@@ -502,19 +581,19 @@ function renderFoodLog() {
 function updateDashboard() {
     const totals = appState.foods.reduce((acc, f) => {
         acc.cal += Number(f.cal) || 0;
-        acc.pro += Number(f.pro) || 0;
-        acc.carb += Number(f.carb) || 0;
-        acc.fat += Number(f.fat) || 0;
-        return acc;
-    }, { cal: 0, pro: 0, carb: 0, fat: 0 });
+    const workouts = Array.isArray(appState.workouts) ? appState.workouts : [];
+    const totalBurned = workouts.reduce((sum, w) => sum + (Number(w.burned) || 0), 0);
+    const netCal = Math.max(0, totals.cal - totalBurned);
 
     const target = appState.targetCal || 2000;
-    const remaining = Math.round(target - totals.cal);
-    const pct = Math.min(100, Math.round((totals.cal / target) * 100));
-    const rawPct = Math.round((totals.cal / target) * 100);
+    const remaining = Math.round(target - netCal);
+    const pct = Math.min(100, Math.round((netCal / target) * 100));
+    const rawPct = Math.round((netCal / target) * 100);
 
     const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
     setText('dash-consumed', Math.round(totals.cal));
+    setText('dash-burned', `${Math.round(totalBurned)} kkal`);
+    setText('dash-net-cal', `${Math.round(netCal)} kkal`);
     setText('dash-target', target);
     setText('dash-remaining', remaining >= 0 ? `${remaining} kkal` : `Over ${Math.abs(remaining)} kkal`);
 
@@ -1264,6 +1343,7 @@ function initGerakInApp() {
     try { populateProfileView(); } catch (e) { console.error(e); }
     try { populateQuickFoodSelect(); } catch (e) { console.error(e); }
     try { renderFoodLog(); } catch (e) { console.error(e); }
+    try { renderWorkoutLog(); } catch (e) { console.error(e); }
     try { updateDashboard(); } catch (e) { console.error(e); }
     try { renderMuscleFilters(); } catch (e) { console.error(e); }
     try { renderEquipmentFilters(); } catch (e) { console.error(e); }
