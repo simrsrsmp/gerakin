@@ -300,8 +300,22 @@
                     <!-- Tambah Makanan Cepat -->
                     <div class="rounded-3xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
                         <h3 class="font-bold text-slate-900">Tambah Cepat Makanan Indonesia</h3>
-                        <div class="flex flex-col sm:flex-row gap-2">
-                            <select id="quick-food-select" class="flex-1 min-w-0 max-w-full truncate w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-900"></select>
+                        <div class="flex flex-col sm:flex-row gap-2 overflow-hidden">
+                            <select id="quick-food-select" class="flex-1 min-w-0 w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-900 focus:bg-white focus:border-lime-500 focus:outline-none">
+                                <option value="0">Nasi Putih (1 centong / 100g) — 130 kkal</option>
+                                <option value="1">Dada Ayam Bakar/Rebus (100g) — 165 kkal</option>
+                                <option value="2">Telur Rebus (1 butir) — 78 kkal</option>
+                                <option value="3">Tempe Goreng / Bacem (2 potong) — 160 kkal</option>
+                                <option value="4">Tahu Rebus / Kukus (2 potong) — 80 kkal</option>
+                                <option value="5">Nasi Goreng Kampung (1 porsi) — 450 kkal</option>
+                                <option value="6">Mie Instan Goreng (1 bungkus) — 380 kkal</option>
+                                <option value="7">Pisang Ambon (1 buah sedang) — 105 kkal</option>
+                                <option value="8">Susu Whey Protein (1 scoop) — 120 kkal</option>
+                                <option value="9">Oatmeal Masak (1 mangkuk) — 150 kkal</option>
+                                <option value="10">Ikan Kembung Bakar (1 ekor) — 170 kkal</option>
+                                <option value="11">Gado-Gado (1 porsi) — 320 kkal</option>
+                                <option value="12">Kopi Susu Gula Aren (1 cup) — 180 kkal</option>
+                            </select>
                             <button onclick="addQuickFood()" class="px-4 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs shrink-0">+ Tambah</button>
                         </div>
 
