@@ -1,7 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import {
     getAuth,
-    signInAnonymously,
     signInWithCustomToken,
     signInWithEmailAndPassword,
     createUserWithEmailAndPassword,
@@ -12,6 +11,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+// ================= UPDATE TAMPILAN STATUS CLOUD =================
 const updateCloudUI = (connected, uidText, label, userObj = null) => {
     const dot = document.getElementById('cloud-status-dot');
     const badge = document.getElementById('cloud-status-badge');
@@ -23,7 +23,9 @@ const updateCloudUI = (connected, uidText, label, userObj = null) => {
     if (dot) dot.className = `w-2.5 h-2.5 rounded-full ${connected ? 'bg-lime-400' : 'bg-amber-400'}`;
     if (badge) {
         badge.textContent = label;
-        badge.className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${connected ? 'bg-lime-400/15 text-lime-400' : 'bg-amber-500/15 text-amber-400'}`;
+        badge.className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${
+            connected ? 'bg-lime-100 text-lime-800' : 'bg-amber-100 text-amber-800'
+        }`;
     }
     if (uidEl) uidEl.textContent = uidText || '-';
 
@@ -33,6 +35,7 @@ const updateCloudUI = (connected, uidText, label, userObj = null) => {
     if (btnOut) btnOut.classList.toggle('hidden', !isSignedInAccount);
 };
 
+// ================= AUTENTIKASI EMAIL & GOOGLE =================
 let authInstance = null;
 
 window.submitAuthForm = async (e) => {
@@ -41,14 +44,20 @@ window.submitAuthForm = async (e) => {
     const password = document.getElementById('auth-password').value;
     const errEl = document.getElementById('auth-error-msg');
     const btn = document.getElementById('auth-submit-btn');
+
     if (!authInstance) {
-        if (errEl) { errEl.textContent = 'Layanan akun belum terhubung.'; errEl.classList.remove('hidden'); }
+        if (errEl) {
+            errEl.textContent = 'Layanan akun belum terhubung.';
+            errEl.classList.remove('hidden');
+        }
         return;
     }
+
     errEl?.classList.add('hidden');
     const originalText = btn.textContent;
     btn.disabled = true;
     btn.textContent = 'Memproses...';
+
     try {
         if (currentAuthMode === 'register') {
             await createUserWithEmailAndPassword(authInstance, email, password);
@@ -73,9 +82,13 @@ window.submitAuthForm = async (e) => {
 window.handleGoogleLogin = async () => {
     const errEl = document.getElementById('auth-error-msg');
     if (!authInstance) {
-        if (errEl) { errEl.textContent = 'Layanan akun belum terhubung.'; errEl.classList.remove('hidden'); }
+        if (errEl) {
+            errEl.textContent = 'Layanan akun belum terhubung.';
+            errEl.classList.remove('hidden');
+        }
         return;
     }
+
     errEl?.classList.add('hidden');
     try {
         const provider = new GoogleAuthProvider();
@@ -104,6 +117,7 @@ window.handleLogout = async () => {
     }
 };
 
+// ================= INISIALISASI FIREBASE & SINKRONISASI CLOUD =================
 async function initCloudSync() {
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'gerakin-de6b3';
 
@@ -120,19 +134,25 @@ async function initCloudSync() {
         const firebaseConfig = typeof __firebase_config !== 'undefined'
             ? JSON.parse(__firebase_config)
             : defaultFirebaseConfig;
+
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         authInstance = auth;
         const db = getFirestore(app);
 
-        // Hanya pakai custom token jika memang tersedia dari environment
+        // Hanya pakai custom token jika tersedia dari environment
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
             await signInWithCustomToken(auth, __initial_auth_token);
         }
 
         let unsubscribeSnapshot = null;
+
         onAuthStateChanged(auth, (user) => {
-            if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
+            if (unsubscribeSnapshot) {
+                unsubscribeSnapshot();
+                unsubscribeSnapshot = null;
+            }
+
             if (!user) {
                 window.isUserLoggedIn = false;
                 updateCloudUI(false, '-', 'Belum Masuk', null);
@@ -173,6 +193,7 @@ async function initCloudSync() {
                     window.syncStateToCloud(appState);
                     return;
                 }
+
                 const remoteData = snap.data();
                 if (!remoteData) return;
 
@@ -183,13 +204,19 @@ async function initCloudSync() {
                     profile: { ...appState.profile, ...(remoteData.profile || {}) },
                     foods: Array.isArray(remoteData.foods) ? remoteData.foods : appState.foods
                 };
-                try { localStorage.setItem('gerakin_state_v1', JSON.stringify(appState)); } catch (e) {}
 
-                setGreeting();
-                populateCalcForm();
-                populateProfileView();
-                renderFoodLog();
-                updateDashboard();
+                try {
+                    localStorage.setItem('gerakin_state_v1', JSON.stringify(appState));
+                } catch (e) {}
+
+                // Sinkronisasi API Key Gemini & tampilan setelah data cloud masuk
+                if (typeof setGreeting === 'function') setGreeting();
+                if (typeof loadSavedGeminiKey === 'function') loadSavedGeminiKey();
+                if (typeof populateCalcForm === 'function') populateCalcForm();
+                if (typeof populateProfileView === 'function') populateProfileView();
+                if (typeof renderFoodLog === 'function') renderFoodLog();
+                if (typeof updateDashboard === 'function') updateDashboard();
+
                 if (appState.onboarded) {
                     const obModal = document.getElementById('onboarding-modal');
                     if (obModal) {
