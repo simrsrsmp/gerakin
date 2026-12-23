@@ -674,26 +674,39 @@ async function analyzeFoodWithAI() {
     showAIState('loading');
     try {
         const prompt = 'Analisis foto makanan ini (makanan Indonesia/umum). Kembalikan JSON saja tanpa markdown dengan format: {"name":"nama ringkas makanan","portion":"daftar komponen & estimasi porsi","calories":angka,"protein":angka,"carbs":angka,"fat":angka,"note":"tips singkat ahli gizi"}.';
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                contents: [{
-                    parts: [
-                        { text: prompt },
-                        { inlineData: { mimeType: selectedFoodImageMime, data: selectedFoodImageBase64 } }
-                    ]
-                }],
-                generationConfig: { responseMimeType: 'application/json' }
-            })
-        });
-        if (!res.ok) {
-            let errDetail = `Status ${res.status}`;
+        const modelsToTry = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-2.5-flash'];
+        let res = null;
+        let lastErrDetail = '';
+
+        for (const model of modelsToTry) {
+            res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{
+                        parts: [
+                            { text: prompt },
+                            { inlineData: { mimeType: selectedFoodImageMime, data: selectedFoodImageBase64 } }
+                        ]
+                    }],
+                    generationConfig: { responseMimeType: 'application/json' }
+                })
+            });
+
+            if (res.ok) break;
+
+            lastErrDetail = `Status ${res.status}`;
             try {
                 const errJson = await res.json();
-                if (errJson?.error?.message) errDetail += `: ${errJson.error.message}`;
+                if (errJson?.error?.message) lastErrDetail += `: ${errJson.error.message}`;
             } catch (_) {}
-            throw new Error(errDetail);
+
+            // Hanya coba model cadangan jika server sibuk (503) atau model tidak ditemukan (404)
+            if (res.status !== 503 && res.status !== 404) break;
+        }
+
+        if (!res || !res.ok) {
+            throw new Error(lastErrDetail || 'Server AI sedang sibuk');
         }
         const data = await res.json();
         const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
