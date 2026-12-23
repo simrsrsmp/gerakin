@@ -46,7 +46,9 @@ window.submitAuthForm = async (e) => {
         return;
     }
     errEl?.classList.add('hidden');
+    const originalText = btn.textContent;
     btn.disabled = true;
+    btn.textContent = 'Memproses...';
     try {
         if (currentAuthMode === 'register') {
             await createUserWithEmailAndPassword(authInstance, email, password);
@@ -55,6 +57,7 @@ window.submitAuthForm = async (e) => {
             await signInWithEmailAndPassword(authInstance, email, password);
             showToast('Berhasil masuk ke akun!');
         }
+        window.isUserLoggedIn = true;
         closeAuthModal();
     } catch (err) {
         if (errEl) {
@@ -63,6 +66,7 @@ window.submitAuthForm = async (e) => {
         }
     } finally {
         btn.disabled = false;
+        btn.textContent = originalText;
     }
 };
 
@@ -72,9 +76,12 @@ window.handleGoogleLogin = async () => {
         if (errEl) { errEl.textContent = 'Layanan akun belum terhubung.'; errEl.classList.remove('hidden'); }
         return;
     }
+    errEl?.classList.add('hidden');
     try {
         const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
         await signInWithPopup(authInstance, provider);
+        window.isUserLoggedIn = true;
         closeAuthModal();
         showToast('Berhasil masuk dengan Google!');
     } catch (err) {
@@ -89,7 +96,8 @@ window.handleLogout = async () => {
     if (!authInstance) return;
     try {
         await signOut(authInstance);
-        await signInAnonymously(authInstance);
+        window.isUserLoggedIn = false;
+        openAuthModal();
         showToast('Berhasil keluar dari akun.');
     } catch (err) {
         showToast('Gagal keluar dari akun.', 'error');
@@ -117,17 +125,18 @@ async function initCloudSync() {
         authInstance = auth;
         const db = getFirestore(app);
 
+        // Hanya pakai custom token jika memang tersedia dari environment
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
             await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-            await signInAnonymously(auth);
         }
 
         let unsubscribeSnapshot = null;
         onAuthStateChanged(auth, (user) => {
             if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
             if (!user) {
+                window.isUserLoggedIn = false;
                 updateCloudUI(false, '-', 'Belum Masuk', null);
+                openAuthModal();
                 return;
             }
 
