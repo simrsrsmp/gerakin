@@ -674,7 +674,7 @@ async function analyzeFoodWithAI() {
     showAIState('loading');
     try {
         const prompt = 'Analisis foto makanan ini (makanan Indonesia/umum). Kembalikan JSON saja tanpa markdown dengan format: {"name":"nama ringkas makanan","portion":"daftar komponen & estimasi porsi","calories":angka,"protein":angka,"carbs":angka,"fat":angka,"note":"tips singkat ahli gizi"}.';
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
