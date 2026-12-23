@@ -16,19 +16,10 @@
             darkMode: 'class',
             theme: {
                 extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
                     colors: {
-                        lime: {
-                            400: '#a3e635',
-                            500: '#84cc16',
-                        },
-                        slate: {
-                            850: '#151e2e',
-                            900: '#0f172a',
-                            950: '#090d16',
-                        }
+                        lime: { 400: '#a3e635', 500: '#84cc16' },
+                        slate: { 850: '#151e2e', 900: '#0f172a', 950: '#090d16' }
                     }
                 }
             }
@@ -36,65 +27,65 @@
     </script>
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="min-h-screen flex flex-col md:flex-row antialiased selection:bg-lime-400 selection:text-slate-950">
+<body class="min-h-screen bg-[#f4f6f8] text-slate-900 flex flex-col md:flex-row antialiased selection:bg-lime-400 selection:text-slate-950">
 
-    <!-- Toast Notification Container (No alert()) -->
+    <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Desktop Sidebar Navigation -->
-    <aside class="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 bg-slate-900/90 border-r border-slate-800/80 backdrop-blur-md z-40">
+    <!-- Desktop Sidebar Navigation (Terang & Bersih) -->
+    <aside class="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 bg-white border-r border-slate-200 z-40">
         <div class="p-6 flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-lime-400 flex items-center justify-center text-slate-950 shadow-lg shadow-lime-400/20">
+            <div class="w-10 h-10 rounded-xl bg-lime-400 flex items-center justify-center text-slate-950 shadow-md shadow-lime-400/20">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5l11 11M21 21l-1-1M3 3l1 1m14 14l4-4M2 10l4-4m10.5 2.5l2-2m-11 11l-2 2M14.5 5.5l4 4m-13 5l4 4" />
                 </svg>
             </div>
             <div>
-                <h1 class="text-xl font-extrabold tracking-tight text-white">Gerak<span class="text-lime-400">In</span></h1>
-                <p class="text-[11px] text-slate-400 font-medium">Teman Gym & Diet Kamu</p>
+                <h1 class="text-xl font-extrabold tracking-tight text-slate-900">Gerak<span class="text-lime-600">In</span></h1>
+                <p class="text-[11px] text-slate-500 font-medium">Teman Gym & Diet Kamu</p>
             </div>
         </div>
 
         <nav class="flex-1 px-4 space-y-1.5 mt-2">
-            <button onclick="switchTab('beranda')" data-tab="beranda" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200">
+            <button onclick="switchTab('beranda')" data-tab="beranda" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 bg-lime-400/20 text-lime-700 border border-lime-400/40">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
                 <span>Beranda</span>
             </button>
-            <button onclick="switchTab('kalori')" data-tab="kalori" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200">
+            <button onclick="switchTab('kalori')" data-tab="kalori" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-600 hover:bg-slate-100">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
                 <span>Kalori & Makan</span>
             </button>
-            <button onclick="switchTab('gym')" data-tab="gym" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200">
+            <button onclick="switchTab('gym')" data-tab="gym" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-600 hover:bg-slate-100">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                 <span>Panduan Gym</span>
             </button>
-            <button onclick="switchTab('diet')" data-tab="diet" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200">
+            <button onclick="switchTab('diet')" data-tab="diet" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-600 hover:bg-slate-100">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 <span>Metode Diet</span>
             </button>
-            <button onclick="switchTab('profil')" data-tab="profil" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200">
+            <button onclick="switchTab('profil')" data-tab="profil" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-600 hover:bg-slate-100">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                 <span>Profil Saya</span>
             </button>
         </nav>
 
-        <div class="p-4 m-4 rounded-2xl bg-slate-850 border border-slate-800 text-xs text-slate-400">
-            <p class="font-semibold text-slate-200 mb-1">💡 Tips Hari Ini</p>
+        <div class="p-4 m-4 rounded-2xl bg-lime-50 border border-lime-200 text-xs text-slate-600">
+            <p class="font-bold text-slate-900 mb-1">💡 Tips Hari Ini</p>
             <p>Konsistensi jauh lebih penting dari kesempurnaan. Yuk mulai dari langkah kecil!</p>
         </div>
     </aside>
 
     <!-- Mobile Top Header -->
-    <header class="md:hidden sticky top-0 z-40 bg-slate-950/85 backdrop-blur-md border-b border-slate-800/80 px-4 py-3 flex items-center justify-between">
+    <header class="md:hidden sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 py-3 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-lg bg-lime-400 flex items-center justify-center text-slate-950">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5l11 11M21 21l-1-1M3 3l1 1m14 14l4-4M2 10l4-4m10.5 2.5l2-2m-11 11l-2 2M14.5 5.5l4 4m-13 5l4 4" />
                 </svg>
             </div>
-            <h1 class="text-lg font-extrabold tracking-tight text-white">Gerak<span class="text-lime-400">In</span></h1>
+            <h1 class="text-lg font-extrabold tracking-tight text-slate-900">Gerak<span class="text-lime-600">In</span></h1>
         </div>
-        <span id="mobile-header-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-lime-400 border border-slate-700">Beranda</span>
+        <span id="mobile-header-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-lime-100 text-lime-800 border border-lime-200">Beranda</span>
     </header>
 
     <!-- Main Content Area -->
@@ -104,21 +95,21 @@
             <!-- ================= TAB 1: BERANDA ================= -->
             <section id="tab-beranda" class="tab-content fade-in space-y-6">
                 <!-- Greeting Card -->
-                <div class="rounded-3xl bg-gradient-to-br from-slate-850 via-slate-900 to-slate-950 border border-slate-800 p-6 md:p-8 relative overflow-hidden">
-                    <div class="absolute -right-10 -top-10 w-48 h-48 bg-lime-400/10 rounded-full blur-3xl pointer-events-none"></div>
-                    <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="rounded-3xl bg-gradient-to-br from-white to-lime-50 border border-slate-200 p-6 md:p-8 shadow-sm">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div>
-                            <p class="text-lime-400 font-semibold text-sm mb-1" id="greeting-time">Halo, Pejuang Sehat! 👋</p>
-                            <h2 class="text-2xl md:text-3xl font-extrabold text-white tracking-tight">Siap bergerak lebih baik hari ini?</h2>
-                            <p class="text-slate-400 text-sm mt-2 max-w-xl">Pantau kalori harianmu, pelajari gerakan gym yang aman dan benar, serta temukan metode diet yang paling nyaman buat kamu.</p>
+                            <p class="text-lime-700 font-bold text-sm mb-1" id="greeting-time">Halo, Pejuang Sehat! 👋</p>
+                            <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">Siap bergerak lebih baik hari ini?</h2>
+                            <p class="text-slate-600 text-sm mt-2 max-w-xl">Pantau kalori harianmu, pelajari gerakan gym yang aman dan benar, serta temukan metode diet yang paling nyaman buat kamu.</p>
                         </div>
-                        <button onclick="switchTab('kalori')" class="shrink-0 px-5 py-3 rounded-xl bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-sm transition-all shadow-lg shadow-lime-400/20 flex items-center justify-center gap-2">
+                        <button onclick="switchTab('kalori')" class="shrink-0 px-5 py-3 rounded-xl bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-sm transition-all shadow-md shadow-lime-400/25 flex items-center justify-center gap-2">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
                             Catat Makan
                         </button>
                     </div>
                 </div>
-                <!-- Real-Time Calorie Warning Banner (Beranda) -->
+
+                <!-- Real-Time Calorie Warning Banner -->
                 <div id="dash-warning-banner" class="hidden rounded-2xl p-4 border fade-in flex items-start gap-3">
                     <span id="dash-warning-icon" class="text-lg shrink-0 mt-0.5">✅</span>
                     <div class="text-xs leading-relaxed">
@@ -126,12 +117,396 @@
                         <p id="dash-warning-desc" class="opacity-90"></p>
                     </div>
                 </div>
-                <!-- ... (gunakan kode index.html lengkap yang ada di tab editor kanan) ... -->
+
+                <!-- Ringkasan Kalori & Makro -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <div class="lg:col-span-2 rounded-3xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Kalori Hari Ini</p>
+                                <p class="text-3xl font-extrabold text-slate-900 mt-1"><span id="dash-consumed">0</span> <span class="text-base font-semibold text-slate-400">/ <span id="dash-target">2000</span> kkal</span></p>
+                            </div>
+                            <span id="dash-goal-badge" class="text-xs font-bold px-3 py-1.5 rounded-full bg-lime-100 text-lime-800 border border-lime-200">Target: Maintain</span>
+                        </div>
+                        <div class="w-full h-3.5 rounded-full bg-slate-100 overflow-hidden">
+                            <div id="dash-progress-bar" class="h-full rounded-full bg-lime-400 transition-all duration-500" style="width: 0%;"></div>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-slate-600">
+                            <span id="dash-status-text">Belum ada makanan yang dicatat hari ini.</span>
+                            <span class="font-bold text-slate-900">Sisa: <span id="dash-remaining">2000 kkal</span></span>
+                        </div>
+                    </div>
+
+                    <div class="rounded-3xl bg-white border border-slate-200 p-6 shadow-sm space-y-3.5">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Target Makro</p>
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold mb-1"><span class="text-blue-700">Protein</span><span><span id="dash-protein-cur">0</span> / <span id="dash-protein-tgt">150</span>g</span></div>
+                            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"><div id="dash-protein-bar" class="h-full bg-blue-500 rounded-full transition-all" style="width: 0%"></div></div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold mb-1"><span class="text-amber-700">Karbohidrat</span><span><span id="dash-carbs-cur">0</span> / <span id="dash-carbs-tgt">200</span>g</span></div>
+                            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"><div id="dash-carbs-bar" class="h-full bg-amber-400 rounded-full transition-all" style="width: 0%"></div></div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold mb-1"><span class="text-rose-700">Lemak</span><span><span id="dash-fat-cur">0</span> / <span id="dash-fat-tgt">67</span>g</span></div>
+                            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"><div id="dash-fat-bar" class="h-full bg-rose-400 rounded-full transition-all" style="width: 0%"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Menu Cepat -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <button onclick="switchTab('gym')" class="text-left p-5 rounded-2xl bg-white border border-slate-200 hover:border-lime-500 transition-all shadow-sm">
+                        <span class="text-2xl">🏋️</span>
+                        <h3 class="font-bold text-slate-900 mt-2">Panduan Gym</h3>
+                        <p class="text-xs text-slate-500 mt-1">14 gerakan lengkap dengan setting alat & cara napas.</p>
+                    </button>
+                    <button onclick="switchTab('diet')" class="text-left p-5 rounded-2xl bg-white border border-slate-200 hover:border-lime-500 transition-all shadow-sm">
+                        <span class="text-2xl">🥗</span>
+                        <h3 class="font-bold text-slate-900 mt-2">Metode Diet</h3>
+                        <p class="text-xs text-slate-500 mt-1">Kuis rekomendasi diet, filter alergi, & cara masak.</p>
+                    </button>
+                    <button onclick="switchTab('profil')" class="text-left p-5 rounded-2xl bg-white border border-slate-200 hover:border-lime-500 transition-all shadow-sm">
+                        <span class="text-2xl">👤</span>
+                        <h3 class="font-bold text-slate-900 mt-2">Profil & Cloud</h3>
+                        <p class="text-xs text-slate-500 mt-1">Cek BMI, target harian, dan status sinkronisasi akun.</p>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ================= TAB 2: KALORI & MAKAN ================= -->
+            <section id="tab-kalori" class="tab-content hidden fade-in space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-900">Kalori & Jurnal Makan</h2>
+                        <p class="text-xs text-slate-500">Hitung kebutuhan kalori harian dan catat makananmu.</p>
+                    </div>
+                    <button onclick="resetDailyFood()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-all">Reset Jurnal Hari Ini</button>
+                </div>
+
+                <div id="kalori-warning-banner" class="hidden rounded-2xl p-4 border fade-in flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <span id="kalori-warning-icon" class="text-lg">✅</span>
+                        <div class="text-xs">
+                            <p id="kalori-warning-title" class="font-extrabold uppercase"></p>
+                            <p id="kalori-warning-desc"></p>
+                        </div>
+                    </div>
+                    <span id="kalori-warning-pct" class="text-lg font-extrabold">0%</span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Tambah Makanan Cepat -->
+                    <div class="rounded-3xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                        <h3 class="font-bold text-slate-900">Tambah Cepat Makanan Indonesia</h3>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <select id="quick-food-select" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-900"></select>
+                            <button onclick="addQuickFood()" class="px-4 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs shrink-0">+ Tambah</button>
+                        </div>
+
+                        <hr class="border-slate-200">
+
+                        <h3 class="font-bold text-slate-900">Input Manual</h3>
+                        <form onsubmit="addManualFood(event)" class="space-y-3">
+                            <input type="text" id="food-name" placeholder="Nama makanan (misal: Bakso Sapi)" required class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs">
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                <input type="number" id="food-cal" placeholder="Kalori" required class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs">
+                                <input type="number" step="0.1" id="food-pro" placeholder="Protein(g)" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs">
+                                <input type="number" step="0.1" id="food-carb" placeholder="Karbo(g)" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs">
+                                <input type="number" step="0.1" id="food-fat" placeholder="Lemak(g)" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs">
+                            </div>
+                            <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs">+ Simpan ke Jurnal</button>
+                        </form>
+                    </div>
+
+                    <!-- Daftar Jurnal Hari Ini -->
+                    <div class="rounded-3xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-slate-900">Jurnal Makan Hari Ini</h3>
+                            <span id="food-count-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 item</span>
+                        </div>
+                        <div id="food-log-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+
+                <!-- Kalkulator Kalori -->
+                <div class="rounded-3xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                    <h3 class="font-bold text-slate-900">Kalkulator Kebutuhan Kalori (BMR & TDEE)</h3>
+                    <form onsubmit="calculateCalories(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="space-y-1">
+                            <label class="text-xs font-semibold text-slate-600">Jenis Kelamin</label>
+                            <div class="flex gap-3 pt-1">
+                                <label class="text-xs flex items-center gap-1.5"><input type="radio" name="gender" value="male" checked> Laki-laki</label>
+                                <label class="text-xs flex items-center gap-1.5"><input type="radio" name="gender" value="female"> Perempuan</label>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-xs font-semibold text-slate-600">Usia (tahun)</label>
+                            <input type="number" id="calc-age" value="23" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs">
+                        </div>
+                        <div>
+                            <label class="text-xs font-semibold text-slate-600">Tinggi (cm)</label>
+                            <input type="number" id="calc-height" value="170" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs">
+                        </div>
+                        <div>
+                            <label class="text-xs font-semibold text-slate-600">Berat (kg)</label>
+                            <input type="number" id="calc-weight" value="68" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs">
+                        </div>
+                        <div>
+                            <label class="text-xs font-semibold text-slate-600">Aktivitas</label>
+                            <select id="calc-activity" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs">
+                                <option value="1.2">Jarang olahraga</option>
+                                <option value="1.375">Ringan (1-3x/minggu)</option>
+                                <option value="1.55" selected>Sedang (3-5x/minggu)</option>
+                                <option value="1.725">Aktif (6-7x/minggu)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-xs font-semibold text-slate-600">Tujuan</label>
+                            <select id="calc-goal" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs">
+                                <option value="cut">Turun BB (Cutting)</option>
+                                <option value="maintain" selected>Jaga BB (Maintain)</option>
+                                <option value="bulk">Naik Otot (Bulking)</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-200">
+                            <div class="flex flex-wrap gap-4 text-xs">
+                                <span>BMR: <strong id="res-bmr">1650 kkal</strong></span>
+                                <span>TDEE: <strong id="res-tdee">2000 kkal</strong></span>
+                                <span class="text-lime-700">Target: <strong id="res-target">2000 kkal</strong></span>
+                            </div>
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-xs">Hitung & Simpan Target</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ================= TAB 3: PANDUAN GYM ================= -->
+            <section id="tab-gym" class="tab-content hidden fade-in space-y-5">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Panduan Gym</h2>
+                    <p class="text-xs text-slate-500">Pilih otot & alat untuk melihat teknik yang aman dan benar.</p>
+                </div>
+                <div id="muscle-filters" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+                <div id="equipment-filters" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+                <div id="exercise-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </section>
+
+            <!-- ================= TAB 4: METODE DIET ================= -->
+            <section id="tab-diet" class="tab-content hidden fade-in space-y-6">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Metode Diet & Rekomendasi</h2>
+                    <p class="text-xs text-slate-500">Isi kuis singkat di bawah untuk dapat rekomendasi diet sesuai alergi & rutinitasmu.</p>
+                </div>
+                <div id="diet-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+                <!-- Kuis Diet -->
+                <div class="rounded-3xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                    <h3 class="text-lg font-extrabold text-slate-900">Kuis Cari Diet Paling Cocok</h3>
+                    <form onsubmit="submitDietQuiz(event)" class="space-y-4 text-xs">
+                        <div>
+                            <p class="font-bold text-slate-800 mb-1.5">1. Tujuan utamamu?</p>
+                            <div class="flex flex-wrap gap-3">
+                                <label class="flex items-center gap-1.5"><input type="radio" name="q1" value="fast" checked> Turun BB cepat</label>
+                                <label class="flex items-center gap-1.5"><input type="radio" name="q1" value="muscle"> Bentuk otot</label>
+                                <label class="flex items-center gap-1.5"><input type="radio" name="q1" value="steady"> Santai & stabil</label>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="font-bold text-slate-800 mb-1.5">2. Kebiasaan sarapan?</p>
+                            <div class="flex flex-wrap gap-3">
+                                <label class="flex items-center gap-1.5"><input type="radio" name="q2" value="must" checked> Wajib sarapan</label>
+                                <label class="flex items-center gap-1.5"><input type="radio" name="q2" value="skip"> Bisa skip sarapan</label>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="font-bold text-slate-800 mb-1.5">3. Soal nasi & karbo?</p>
+                            <div class="flex flex-wrap gap-3">
+                                <label class="flex items-center gap-1.5"><input type="radio" name="q3" value="love_rice" checked> Harus ada nasi</label>
+                                <label class="flex items-center gap-1.5"><input type="radio" name="q3" value="low_carb"> Siap kurangi nasi</label>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="font-bold text-slate-800 mb-1.5">4. Pengalaman diet?</p>
+                            <div class="flex flex-wrap gap-3">
+                                <label class="flex items-center gap-1.5"><input type="radio" name="q4" value="beginner" checked> Pemula</label>
+                                <label class="flex items-center gap-1.5"><input type="radio" name="q4" value="experienced"> Sudah biasa</label>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="font-bold text-slate-800 mb-1.5">5. Punya alergi makanan? (opsional)</p>
+                            <div class="flex flex-wrap gap-3">
+                                <label class="flex items-center gap-1.5"><input type="checkbox" name="allergy" value="seafood"> Seafood/Ikan</label>
+                                <label class="flex items-center gap-1.5"><input type="checkbox" name="allergy" value="egg"> Telur</label>
+                                <label class="flex items-center gap-1.5"><input type="checkbox" name="allergy" value="dairy"> Susu/Whey</label>
+                                <label class="flex items-center gap-1.5"><input type="checkbox" name="allergy" value="soy"> Kedelai (Tahu/Tempe)</label>
+                            </div>
+                        </div>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold">Lihat Rekomendasi Diet</button>
+                    </form>
+                </div>
+
+                <!-- Hasil Kuis -->
+                <div id="quiz-result-box" class="hidden rounded-3xl bg-white border border-lime-300 p-6 shadow-sm space-y-4">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase text-lime-700">Rekomendasi Untukmu</p>
+                        <h4 id="quiz-res-title" class="text-xl font-extrabold text-slate-900 mt-1"></h4>
+                        <p id="quiz-res-desc" class="text-xs text-slate-600 mt-1"></p>
+                        <p id="quiz-res-schedule" class="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-3 mt-3"></p>
+                    </div>
+                    <p id="quiz-allergy-note" class="hidden text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200 rounded-xl p-3"></p>
+                    <div id="quiz-res-meals" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 5: PROFIL SAYA ================= -->
+            <section id="tab-profil" class="tab-content hidden fade-in space-y-6">
+                <div class="rounded-3xl bg-white border border-slate-200 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div id="profile-avatar" class="w-14 h-14 rounded-2xl bg-lime-400 text-slate-950 font-extrabold text-2xl flex items-center justify-center">P</div>
+                        <div>
+                            <h2 id="profile-display-name" class="text-xl font-extrabold text-slate-900">Pejuang Sehat</h2>
+                            <p id="profile-display-meta" class="text-xs text-slate-500">68 kg • 170 cm • 23 tahun</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:items-end gap-2">
+                        <div class="flex items-center gap-2">
+                            <span id="cloud-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                            <span id="cloud-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Belum Masuk</span>
+                        </div>
+                        <p id="cloud-user-email" class="text-xs text-slate-500">Tamu</p>
+                        <div class="flex gap-2">
+                            <button id="btn-open-auth" onclick="openAuthModal()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">Masuk / Daftar</button>
+                            <button id="btn-logout" onclick="handleLogout()" class="hidden px-3.5 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">Keluar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BMI & Ringkasan Nutrisi -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="rounded-3xl bg-white border border-slate-200 p-6 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-slate-900">Indeks Massa Tubuh (BMI)</h3>
+                            <span id="prof-bmi-cat" class="text-xs font-bold px-2.5 py-1 rounded-full bg-lime-100 text-lime-800">Ideal</span>
+                        </div>
+                        <p class="text-3xl font-extrabold text-slate-900" id="prof-bmi-val">23.5</p>
+                        <div class="relative w-full h-3 rounded-full bg-gradient-to-r from-sky-300 via-lime-400 via-amber-400 to-rose-500">
+                            <div id="prof-bmi-marker" class="w-3 h-5 bg-slate-900 rounded-full absolute -top-1 -translate-x-1/2" style="left: 42%"></div>
+                        </div>
+                    </div>
+                    <div class="rounded-3xl bg-white border border-slate-200 p-6 shadow-sm grid grid-cols-2 gap-3 text-xs">
+                        <div><p class="text-slate-500">BMR</p><p id="prof-bmr-val" class="font-extrabold text-slate-900 text-sm">1650 kkal</p></div>
+                        <div><p class="text-slate-500">TDEE</p><p id="prof-tdee-val" class="font-extrabold text-slate-900 text-sm">2000 kkal</p></div>
+                        <div><p class="text-slate-500">Target Kalori</p><p id="prof-target-val" class="font-extrabold text-lime-700 text-sm">2000 kkal</p></div>
+                        <div><p class="text-slate-500">User ID</p><p id="cloud-user-id" class="font-mono text-[10px] text-slate-500 truncate">-</p></div>
+                    </div>
+                </div>
+
+                <!-- Edit Profil -->
+                <div class="rounded-3xl bg-white border border-slate-200 p-6 shadow-sm">
+                    <h3 class="font-bold text-slate-900 mb-4">Edit Data Diri</h3>
+                    <form onsubmit="saveProfileForm(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                        <div class="sm:col-span-2">
+                            <label class="font-semibold text-slate-600">Nama Panggilan</label>
+                            <input type="text" id="prof-name" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300">
+                        </div>
+                        <div>
+                            <label class="font-semibold text-slate-600">Jenis Kelamin</label>
+                            <div class="flex gap-3 pt-2.5">
+                                <label><input type="radio" name="prof-gender" value="male" checked> Laki-laki</label>
+                                <label><input type="radio" name="prof-gender" value="female"> Perempuan</label>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="font-semibold text-slate-600">Usia</label>
+                            <input type="number" id="prof-age" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300">
+                        </div>
+                        <div>
+                            <label class="font-semibold text-slate-600">Tinggi (cm)</label>
+                            <input type="number" id="prof-height" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300">
+                        </div>
+                        <div>
+                            <label class="font-semibold text-slate-600">Berat (kg)</label>
+                            <input type="number" id="prof-weight" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300">
+                        </div>
+                        <div>
+                            <label class="font-semibold text-slate-600">Aktivitas</label>
+                            <select id="prof-activity" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300">
+                                <option value="1.2">Jarang olahraga</option>
+                                <option value="1.375">Ringan</option>
+                                <option value="1.55">Sedang</option>
+                                <option value="1.725">Aktif</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="font-semibold text-slate-600">Tujuan</label>
+                            <select id="prof-goal" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300">
+                                <option value="cut">Cutting</option>
+                                <option value="maintain">Maintain</option>
+                                <option value="bulk">Bulking</option>
+                            </select>
+                        </div>
+                        <div class="flex items-end">
+                            <button type="submit" class="w-full py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold">Simpan Profil</button>
+                        </div>
+                    </form>
+                </div>
             </section>
         </div>
     </main>
 
-    <!-- Auth Modal (Login / Register Gate di Awal) -->
+    <!-- Mobile Bottom Navigation (Wajib biar di HP gampang diklik!) -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white border-t border-slate-200 px-2 py-1.5 grid grid-cols-5 gap-1 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
+        <button onclick="switchTab('beranda')" data-tab="beranda" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-[10px] font-bold text-lime-700 bg-lime-100">
+            <span>🏠</span><span>Beranda</span>
+        </button>
+        <button onclick="switchTab('kalori')" data-tab="kalori" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-[10px] font-semibold text-slate-500">
+            <span>🍽️</span><span>Kalori</span>
+        </button>
+        <button onclick="switchTab('gym')" data-tab="gym" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-[10px] font-semibold text-slate-500">
+            <span>🏋️</span><span>Gym</span>
+        </button>
+        <button onclick="switchTab('diet')" data-tab="diet" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-[10px] font-semibold text-slate-500">
+            <span>🥗</span><span>Diet</span>
+        </button>
+        <button onclick="switchTab('profil')" data-tab="profil" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-[10px] font-semibold text-slate-500">
+            <span>👤</span><span>Profil</span>
+        </button>
+    </nav>
+
+    <!-- Exercise Detail Modal -->
+    <div id="exercise-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+        <div class="bg-white border border-slate-200 rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span id="modal-ex-group" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-lime-100 text-lime-800"></span>
+                        <span id="modal-ex-level" class="text-[11px] font-medium text-slate-500"></span>
+                    </div>
+                    <h3 id="modal-ex-name" class="text-xl font-extrabold text-slate-900"></h3>
+                </div>
+                <button onclick="closeExerciseModal()" class="p-2 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs">✕</button>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+                <p><strong>Alat:</strong> <span id="modal-ex-equipment"></span></p>
+                <p><strong>Setting Awal:</strong> <span id="modal-ex-setup"></span></p>
+                <p><strong>Target Otot:</strong> <span id="modal-ex-target"></span></p>
+            </div>
+            <div class="text-xs space-y-1.5">
+                <p class="font-bold text-slate-900">Langkah Gerakan:</p>
+                <ol id="modal-ex-steps" class="list-decimal list-inside space-y-1 text-slate-700"></ol>
+            </div>
+            <div class="text-xs p-3 rounded-xl bg-sky-50 border border-sky-200 text-sky-900">
+                <strong>Pernapasan:</strong> <span id="modal-ex-breathing"></span>
+            </div>
+            <div class="text-xs p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900">
+                <strong>Kesalahan Umum:</strong> <span id="modal-ex-mistakes"></span>
+            </div>
+            <a id="modal-ex-video" href="#" target="_blank" rel="noopener" class="block text-center w-full py-3 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs">▶ Tonton Tutorial di YouTube</a>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
     <div id="auth-modal" class="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-100/95 backdrop-blur-md">
         <div class="bg-white border border-slate-200 rounded-3xl w-full max-w-md shadow-2xl p-6 sm:p-8 space-y-5 fade-in">
             <div class="text-center space-y-1.5">
