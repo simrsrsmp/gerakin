@@ -8,8 +8,17 @@ const DEFAULT_STATE = {
     targetPro: 150,
     targetCarb: 200,
     targetFat: 67,
+    geminiApiKey: '',
     foods: [],
-    profile: { name: 'Pejuang Sehat', gender: 'male', age: 23, height: 170, weight: 68, activity: 1.55, goal: 'maintain' }
+    profile: {
+        name: 'Pejuang Sehat',
+        gender: 'male',
+        age: 23,
+        height: 170,
+        weight: 68,
+        activity: 1.55,
+        goal: 'maintain'
+    }
 };
 
 let appState = loadState();
@@ -77,23 +86,28 @@ function switchTab(tabName) {
         const isActive = btn.dataset.tab === tabName;
         btn.className = `nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 ${
             isActive
-                ? 'bg-lime-400/15 text-lime-400 border border-lime-400/30'
-                : 'text-slate-400 hover:bg-slate-800/50 hover:text-white border border-transparent'
+                ? 'bg-lime-400/20 text-lime-700 border border-lime-400/40'
+                : 'text-slate-600 hover:bg-slate-100 border border-transparent'
         }`;
     });
 
     document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
         const isActive = btn.dataset.tab === tabName;
-        btn.className = `mobile-nav-btn flex flex-col items-center gap-1 py-1.5 px-2.5 rounded-xl text-[10px] font-semibold transition-all ${
-            isActive ? 'text-lime-400 bg-lime-400/10' : 'text-slate-400'
+        btn.className = `mobile-nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-[10px] transition-all ${
+            isActive ? 'font-bold text-lime-700 bg-lime-100' : 'font-semibold text-slate-500'
         }`;
     });
 
     const badge = document.getElementById('mobile-header-badge');
-    const labels = { beranda: 'Beranda', kalori: 'Kalori & Makan', gym: 'Panduan Gym', diet: 'Metode Diet', profil: 'Profil Saya' };
+    const labels = {
+        beranda: 'Beranda',
+        kalori: 'Kalori & Makan',
+        gym: 'Panduan Gym',
+        diet: 'Metode Diet',
+        profil: 'Profil Saya'
+    };
     if (badge) badge.textContent = labels[tabName] || 'Beranda';
 
-    // Paksa render ulang saat tab dibuka agar tidak pernah kosong
     if (tabName === 'gym') {
         renderMuscleFilters();
         renderEquipmentFilters();
@@ -104,6 +118,8 @@ function switchTab(tabName) {
         populateQuickFoodSelect();
         renderQuickChecklist();
         renderFoodLog();
+    } else if (tabName === 'profil') {
+        populateProfileView();
     }
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -140,7 +156,14 @@ function computeNutrition({ gender, age, height, weight, activity, goal }) {
     const targetFat = Math.round((targetCal * 0.25) / 9);
     const targetCarb = Math.max(0, Math.round((targetCal - (targetPro * 4) - (targetFat * 9)) / 4));
 
-    return { bmr: Math.round(bmr), tdee: Math.round(tdee), targetCal, targetPro, targetCarb, targetFat };
+    return {
+        bmr: Math.round(bmr),
+        tdee: Math.round(tdee),
+        targetCal,
+        targetPro,
+        targetCarb,
+        targetFat
+    };
 }
 
 function populateCalcForm() {
@@ -203,12 +226,17 @@ function populateProfileView() {
     const bmiCat = document.getElementById('prof-bmi-cat');
     const bmiMarker = document.getElementById('prof-bmi-marker');
     if (bmiVal) bmiVal.textContent = bmi.toFixed(1);
-    let cat = 'Ideal', pct = 42, badgeCls = 'bg-lime-400/15 text-lime-400';
-    if (bmi < 18.5) { cat = 'Kurus'; pct = 12; badgeCls = 'bg-sky-400/15 text-sky-400'; }
-    else if (bmi < 25) { cat = 'Ideal'; pct = 17.5 + ((bmi - 18.5) / 6.5) * 32.5; badgeCls = 'bg-lime-400/15 text-lime-400'; }
-    else if (bmi < 30) { cat = 'Berlebih'; pct = 50 + ((bmi - 25) / 5) * 25; badgeCls = 'bg-amber-400/15 text-amber-400'; }
-    else { cat = 'Obesitas'; pct = Math.min(96, 75 + ((bmi - 30) / 10) * 25); badgeCls = 'bg-rose-500/15 text-rose-400'; }
-    if (bmiCat) { bmiCat.textContent = cat; bmiCat.className = `text-xs font-bold px-2.5 py-1 rounded-full ${badgeCls}`; }
+
+    let cat = 'Ideal', pct = 42, badgeCls = 'bg-lime-100 text-lime-800';
+    if (bmi < 18.5) { cat = 'Kurus'; pct = 12; badgeCls = 'bg-sky-100 text-sky-800'; }
+    else if (bmi < 25) { cat = 'Ideal'; pct = 17.5 + ((bmi - 18.5) / 6.5) * 32.5; badgeCls = 'bg-lime-100 text-lime-800'; }
+    else if (bmi < 30) { cat = 'Berlebih'; pct = 50 + ((bmi - 25) / 5) * 25; badgeCls = 'bg-amber-100 text-amber-800'; }
+    else { cat = 'Obesitas'; pct = Math.min(96, 75 + ((bmi - 30) / 10) * 25); badgeCls = 'bg-rose-100 text-rose-800'; }
+
+    if (bmiCat) {
+        bmiCat.textContent = cat;
+        bmiCat.className = `text-xs font-bold px-2.5 py-1 rounded-full ${badgeCls}`;
+    }
     if (bmiMarker) bmiMarker.style.left = `${pct}%`;
 
     const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
@@ -285,25 +313,41 @@ function submitOnboarding(e) {
 }
 
 // ================= FOOD LOG & DASHBOARD =================
+const FALLBACK_FOODS = [
+    { name: "Nasi Putih (1 centong / 100g)", cal: 130, pro: 2.7, carb: 28, fat: 0.3 },
+    { name: "Dada Ayam Bakar/Rebus (100g)", cal: 165, pro: 31, carb: 0, fat: 3.6 },
+    { name: "Telur Rebus (1 butir)", cal: 78, pro: 6.3, carb: 0.6, fat: 5.3 },
+    { name: "Tempe Goreng / Bacem (2 potong)", cal: 160, pro: 9, carb: 10, fat: 9 },
+    { name: "Tahu Rebus / Kukus (2 potong)", cal: 80, pro: 8, carb: 2, fat: 4.5 },
+    { name: "Ikan Kembung Bakar (1 ekor)", cal: 170, pro: 22, carb: 0, fat: 9 },
+    { name: "Sayur Bening / Tumis Sayur", cal: 55, pro: 2.5, carb: 7, fat: 2 },
+    { name: "Sambal (1 sdm)", cal: 25, pro: 0.5, carb: 3, fat: 1.5 },
+    { name: "Pisang Ambon (1 buah sedang)", cal: 105, pro: 1.3, carb: 27, fat: 0.4 },
+    { name: "Kopi Susu Gula Aren (1 cup)", cal: 180, pro: 3, carb: 24, fat: 8 }
+];
+
+function getFoodsList() {
+    if (typeof indonesianFoods !== 'undefined' && Array.isArray(indonesianFoods) && indonesianFoods.length > 0) {
+        return indonesianFoods;
+    }
+    return FALLBACK_FOODS;
+}
+
 function populateQuickFoodSelect() {
     const sel = document.getElementById('quick-food-select');
     if (!sel) return;
-    if (typeof indonesianFoods === 'undefined' || !Array.isArray(indonesianFoods) || indonesianFoods.length === 0) {
-        return; // Tetap pakai daftar default yang sudah ada di index.html
-    }
-    sel.innerHTML = indonesianFoods.map((f, i) =>
+    const foods = getFoodsList();
+    sel.innerHTML = foods.map((f, i) =>
         `<option value="${i}">${f.name} — ${f.cal} kkal</option>`
     ).join('');
 }
 
 function addQuickFood() {
-    const idx = parseInt(document.getElementById('quick-food-select').value, 10);
-    const list = (typeof indonesianFoods !== 'undefined' && Array.isArray(indonesianFoods)) ? indonesianFoods : [];
+    const sel = document.getElementById('quick-food-select');
+    const idx = parseInt(sel ? sel.value : '0', 10);
+    const list = getFoodsList();
     const food = list[idx];
-    if (!food) {
-        showToast('Pastikan file js/data.js sudah ter-upload!', 'error');
-        return;
-    }
+    if (!food) return;
     appState.foods.unshift({ id: Date.now(), ...food });
     saveState();
     renderFoodLog();
@@ -355,14 +399,14 @@ function renderFoodLog() {
     }
 
     list.innerHTML = appState.foods.map(f => `
-        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800">
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
             <div class="min-w-0">
-                <p class="text-xs font-bold text-white truncate">${f.name}</p>
-                <p class="text-[11px] text-slate-400 mt-0.5">
-                    <span class="text-lime-400 font-semibold">${Math.round(f.cal)} kkal</span> • P:${f.pro}g K:${f.carb}g L:${f.fat}g
+                <p class="text-xs font-bold text-slate-900 truncate">${f.name}</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">
+                    <span class="text-lime-700 font-semibold">${Math.round(f.cal)} kkal</span> • P:${f.pro}g K:${f.carb}g L:${f.fat}g
                 </p>
             </div>
-            <button onclick="deleteFood(${f.id})" class="shrink-0 p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors" title="Hapus">
+            <button onclick="deleteFood(${f.id})" class="shrink-0 p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Hapus">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
             </button>
         </div>
@@ -416,15 +460,15 @@ function updateDashboard() {
     if (cBar) cBar.style.width = `${Math.min(100, (totals.carb / (appState.targetCarb || 1)) * 100)}%`;
     if (fBar) fBar.style.width = `${Math.min(100, (totals.fat / (appState.targetFat || 1)) * 100)}%`;
 
-    let statusCls = 'bg-lime-400/10 border-lime-400/40 text-lime-400';
+    let statusCls = 'bg-lime-50 border-lime-300 text-lime-900';
     let icon = '✅', title = 'Status Aman', desc = `Asupanmu masih aman, lanjutkan! Sisa kalori harianmu masih ${Math.max(0, remaining)} kkal (${Math.max(0, 100 - rawPct)}% tersisa).`;
     if (rawPct > 100) {
-        statusCls = 'bg-rose-500/10 border-rose-500/40 text-rose-400';
+        statusCls = 'bg-rose-50 border-rose-300 text-rose-900';
         icon = '🚨';
         title = 'Peringatan: Kelebihan Kalori!';
         desc = `Asupan hari ini melewati target sebesar ${Math.abs(remaining)} kkal. Tenang, cukup jalan santai 20–30 menit atau sesuaikan porsi besok.`;
     } else if (rawPct >= 85) {
-        statusCls = 'bg-amber-400/10 border-amber-400/40 text-amber-400';
+        statusCls = 'bg-amber-50 border-amber-300 text-amber-900';
         icon = '⚠️';
         title = 'Hati-hati: Mendekati Batas Kalori';
         desc = `Sisa kalori harianmu tinggal ${remaining} kkal lagi. Pilih camilan ringan rendah kalori kalau masih lapar.`;
@@ -452,35 +496,18 @@ let selectedFoodImageBase64 = null;
 let selectedFoodImageMime = 'image/jpeg';
 const checklistState = {};
 
-const FALLBACK_FOODS = [
-    { name: "Nasi Putih (1 centong / 100g)", cal: 130, pro: 2.7, carb: 28, fat: 0.3 },
-    { name: "Dada Ayam Bakar/Rebus (100g)", cal: 165, pro: 31, carb: 0, fat: 3.6 },
-    { name: "Telur Rebus (1 butir)", cal: 78, pro: 6.3, carb: 0.6, fat: 5.3 },
-    { name: "Tempe Goreng / Bacem (2 potong)", cal: 160, pro: 9, carb: 10, fat: 9 },
-    { name: "Tahu Rebus / Kukus (2 potong)", cal: 80, pro: 8, carb: 2, fat: 4.5 },
-    { name: "Ikan Kembung Bakar (1 ekor)", cal: 170, pro: 22, carb: 0, fat: 9 },
-    { name: "Sayur Bening / Tumis Sayur", cal: 55, pro: 2.5, carb: 7, fat: 2 },
-    { name: "Sambal (1 sdm)", cal: 25, pro: 0.5, carb: 3, fat: 1.5 },
-    { name: "Pisang Ambon (1 buah sedang)", cal: 105, pro: 1.3, carb: 27, fat: 0.4 },
-    { name: "Kopi Susu Gula Aren (1 cup)", cal: 180, pro: 3, carb: 24, fat: 8 }
-];
-
-function getFoodsList() {
-    if (typeof indonesianFoods !== 'undefined' && Array.isArray(indonesianFoods) && indonesianFoods.length > 0) {
-        return indonesianFoods;
-    }
-    return FALLBACK_FOODS;
-}
-
 function loadSavedGeminiKey() {
     try {
-        const key = localStorage.getItem('gerakin_gemini_key') || '';
+        const key = (localStorage.getItem('gerakin_gemini_key') || appState.geminiApiKey || '').trim();
+        if (key && !localStorage.getItem('gerakin_gemini_key')) {
+            localStorage.setItem('gerakin_gemini_key', key);
+        }
         const input = document.getElementById('gemini-api-key-input');
         const badge = document.getElementById('apikey-status-badge');
         if (input && key) input.value = key;
         if (badge) {
             badge.textContent = key ? 'Aktif' : 'Belum diisi';
-            badge.className = `text-[10px] px-2 py-0.5 rounded-full font-semibold ${key ? 'bg-lime-400/15 text-lime-400' : 'bg-slate-800 text-slate-400'}`;
+            badge.className = `text-[10px] px-2 py-0.5 rounded-full font-semibold ${key ? 'bg-lime-100 text-lime-800' : 'bg-slate-100 text-slate-500'}`;
         }
     } catch (e) {}
 }
@@ -488,12 +515,16 @@ function loadSavedGeminiKey() {
 function saveGeminiApiKey() {
     const key = document.getElementById('gemini-api-key-input')?.value.trim() || '';
     try { localStorage.setItem('gerakin_gemini_key', key); } catch (e) {}
+    appState.geminiApiKey = key;
+    saveState();
     loadSavedGeminiKey();
-    showToast(key ? 'API Key Gemini disimpan di browser!' : 'API Key dikosongkan.');
+    showToast(key ? 'API Key Gemini disimpan & disinkron ke akun!' : 'API Key dikosongkan.');
 }
 
 function clearGeminiApiKey() {
     try { localStorage.removeItem('gerakin_gemini_key'); } catch (e) {}
+    appState.geminiApiKey = '';
+    saveState();
     const input = document.getElementById('gemini-api-key-input');
     if (input) input.value = '';
     loadSavedGeminiKey();
@@ -634,7 +665,7 @@ function addChecklistToLog() {
 
 async function analyzeFoodWithAI() {
     if (!selectedFoodImageBase64) return;
-    const apiKey = (localStorage.getItem('gerakin_gemini_key') || '').trim();
+    const apiKey = (localStorage.getItem('gerakin_gemini_key') || appState.geminiApiKey || '').trim();
     if (!apiKey) {
         openQuickChecklistMode('API Key Gemini belum diisi. Kamu tetap bisa langsung centang komponen makanan dari fotomu di bawah ini!');
         return;
@@ -801,8 +832,8 @@ function renderMuscleFilters() {
     if (!container) return;
     container.innerHTML = muscleGroups.map(g => {
         const isActive = g === activeMuscle;
-        const cls = isActive 
-            ? 'bg-lime-400 text-slate-950 font-bold border-lime-400 shadow-sm' 
+        const cls = isActive
+            ? 'bg-lime-400 text-slate-950 font-bold border-lime-400 shadow-sm'
             : 'bg-white text-slate-700 font-semibold border-slate-200 hover:border-lime-400';
         return `<button onclick="filterMuscle('${g}')" class="shrink-0 px-3.5 py-2 rounded-xl border text-xs transition-all ${cls}">${g}</button>`;
     }).join('');
@@ -813,8 +844,8 @@ function renderEquipmentFilters() {
     if (!container) return;
     container.innerHTML = equipmentGroups.map(eq => {
         const isActive = eq === activeEquipment;
-        const cls = isActive 
-            ? 'bg-lime-100 text-lime-800 font-bold border-lime-400' 
+        const cls = isActive
+            ? 'bg-lime-100 text-lime-800 font-bold border-lime-400'
             : 'bg-white text-slate-600 font-semibold border-slate-200 hover:border-slate-300';
         return `<button onclick="filterEquipment('${eq}')" class="shrink-0 px-3.5 py-1.5 rounded-xl border text-xs transition-all ${cls}">${eq}</button>`;
     }).join('');
@@ -844,8 +875,8 @@ function renderExercises() {
 
     if (filtered.length === 0) {
         grid.innerHTML = `
-            <div class="col-span-full text-center py-12 rounded-2xl bg-slate-900 border border-slate-800 text-slate-400 text-sm">
-                Belum ada gerakan untuk kombinasi otot <strong class="text-white">${activeMuscle}</strong> dan alat <strong class="text-white">${activeEquipment}</strong>.
+            <div class="col-span-full text-center py-12 rounded-2xl bg-white border border-slate-200 text-slate-500 text-sm">
+                Belum ada gerakan untuk kombinasi otot <strong class="text-slate-900">${activeMuscle}</strong> dan alat <strong class="text-slate-900">${activeEquipment}</strong>.
             </div>
         `;
         return;
@@ -910,15 +941,15 @@ function renderDietCards() {
         return;
     }
     grid.innerHTML = dietMethods.map(d => `
-        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 flex flex-col justify-between space-y-3">
+        <div class="rounded-2xl bg-white border border-slate-200 p-5 flex flex-col justify-between space-y-3 shadow-sm">
             <div>
-                <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-lime-400 border border-slate-700 mb-2">${d.tag}</span>
-                <h4 class="text-lg font-extrabold text-white mb-1">${d.name}</h4>
-                <p class="text-xs text-slate-300 leading-relaxed mb-3">${d.desc}</p>
-                <p class="text-xs text-slate-400"><strong class="text-slate-200">Kelebihan:</strong> ${d.pros}</p>
+                <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-lime-100 text-lime-800 border border-lime-200 mb-2">${d.tag}</span>
+                <h4 class="text-lg font-extrabold text-slate-900 mb-1">${d.name}</h4>
+                <p class="text-xs text-slate-600 leading-relaxed mb-3">${d.desc}</p>
+                <p class="text-xs text-slate-500"><strong class="text-slate-800">Kelebihan:</strong> ${d.pros}</p>
             </div>
-            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-300">
-                <strong class="text-lime-400 block mb-0.5">Contoh Pola Makan:</strong>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-700">
+                <strong class="text-lime-700 block mb-0.5">Contoh Pola Makan:</strong>
                 ${d.schedule}
             </div>
         </div>
@@ -938,7 +969,13 @@ function submitDietQuiz(e) {
     else if (q2 === 'skip') chosenId = "if";
     else if (q3 === 'low_carb' && q1 === 'fast') chosenId = "lowcarb";
 
-    const result = dietMethods.find(d => d.id === chosenId) || dietMethods[0];
+    const list = (typeof dietMethods !== 'undefined' && Array.isArray(dietMethods)) ? dietMethods : [];
+    const result = list.find(d => d.id === chosenId) || list[0];
+    if (!result) {
+        showToast('Pastikan file js/data.js sudah ter-upload!', 'error');
+        return;
+    }
+
     document.getElementById('quiz-res-title').textContent = result.name;
     document.getElementById('quiz-res-desc').textContent = `${result.desc} Kelebihannya: ${result.pros}`;
     document.getElementById('quiz-res-schedule').textContent = result.schedule;
@@ -999,32 +1036,32 @@ function submitDietQuiz(e) {
 
     const mealsEl = document.getElementById('quiz-res-meals');
     mealsEl.innerHTML = window.currentQuizMeals.map((m, idx) => `
-        <div class="p-3.5 rounded-xl bg-slate-950/90 border ${m.swapped ? 'border-sky-400/50' : 'border-slate-800'} hover:border-lime-400/40 transition-all flex flex-col justify-between gap-2.5">
+        <div class="p-3.5 rounded-xl bg-slate-50 border ${m.swapped ? 'border-sky-300' : 'border-slate-200'} hover:border-lime-400 transition-all flex flex-col justify-between gap-2.5">
             <div>
                 <div class="flex items-center justify-between gap-2 mb-1">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-lime-400">${m.icon} ${m.time} ${m.swapped ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300">Diganti Aman</span>' : ''}</span>
-                    <span class="text-[11px] font-extrabold text-white">${m.cal} kkal</span>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-lime-700">${m.icon} ${m.time} ${m.swapped ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-sky-100 text-sky-700">Diganti Aman</span>' : ''}</span>
+                    <span class="text-[11px] font-extrabold text-slate-900">${m.cal} kkal</span>
                 </div>
-                <p class="text-xs font-bold text-slate-100 leading-snug">${m.name}</p>
-                ${m.veggieDetail ? `<p class="text-[11px] text-emerald-300/90 mt-1">🥬 <strong>Sayur:</strong> ${m.veggieDetail}</p>` : ''}
+                <p class="text-xs font-bold text-slate-900 leading-snug">${m.name}</p>
+                ${m.veggieDetail ? `<p class="text-[11px] text-emerald-700 mt-1">🥬 <strong>Sayur:</strong> ${m.veggieDetail}</p>` : ''}
                 <div class="flex items-center gap-2.5 mt-1.5 text-[10px] font-semibold">
-                    <span class="text-blue-400">P: ${m.pro}g</span>
-                    <span class="text-amber-400">K: ${m.carb}g</span>
-                    <span class="text-rose-400">L: ${m.fat}g</span>
+                    <span class="text-blue-600">P: ${m.pro}g</span>
+                    <span class="text-amber-600">K: ${m.carb}g</span>
+                    <span class="text-rose-600">L: ${m.fat}g</span>
                 </div>
                 ${m.cookSteps ? `
-                    <div id="cook-steps-${idx}" class="hidden mt-2.5 p-2.5 rounded-lg bg-slate-900 border border-slate-700/80 text-[11px] text-slate-300 leading-relaxed whitespace-pre-line">
-                        <span class="font-bold text-amber-300 block mb-1">👨‍🍳 Cara Masak Singkat:</span>${m.cookSteps}
+                    <div id="cook-steps-${idx}" class="hidden mt-2.5 p-2.5 rounded-lg bg-white border border-slate-200 text-[11px] text-slate-700 leading-relaxed whitespace-pre-line">
+                        <span class="font-bold text-amber-700 block mb-1">👨‍🍳 Cara Masak Singkat:</span>${m.cookSteps}
                     </div>
                 ` : ''}
             </div>
             <div class="flex gap-2">
                 ${m.cookSteps ? `
-                    <button type="button" onclick="toggleCookSteps(${idx})" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-amber-400/20 text-amber-300 text-[11px] font-bold transition-all border border-slate-700 hover:border-amber-400/50 shrink-0">
+                    <button type="button" onclick="toggleCookSteps(${idx})" class="px-3 py-1.5 rounded-lg bg-white hover:bg-amber-50 text-amber-700 text-[11px] font-bold transition-all border border-slate-200 shrink-0">
                         🍳 Cara Masak
                     </button>
                 ` : ''}
-                <button type="button" onclick="addCurrentQuizMealToLog(${idx})" class="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-lime-400 hover:text-slate-950 text-lime-400 text-[11px] font-bold transition-all border border-slate-700 hover:border-lime-400">
+                <button type="button" onclick="addCurrentQuizMealToLog(${idx})" class="flex-1 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 text-[11px] font-bold transition-all">
                     + Catat ke Jurnal
                 </button>
             </div>
@@ -1075,12 +1112,12 @@ function switchAuthTab(mode) {
     document.getElementById('auth-error-msg')?.classList.add('hidden');
 
     if (mode === 'login') {
-        loginTab.className = 'py-2 rounded-lg text-xs font-bold bg-lime-400 text-slate-950 transition-all';
-        regTab.className = 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all';
+        loginTab.className = 'py-2 rounded-lg text-xs font-bold bg-lime-400 text-slate-950 transition-all shadow-sm';
+        regTab.className = 'py-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition-all';
         submitBtn.textContent = 'Masuk ke Akun';
     } else {
-        regTab.className = 'py-2 rounded-lg text-xs font-bold bg-lime-400 text-slate-950 transition-all';
-        loginTab.className = 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all';
+        regTab.className = 'py-2 rounded-lg text-xs font-bold bg-lime-400 text-slate-950 transition-all shadow-sm';
+        loginTab.className = 'py-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition-all';
         submitBtn.textContent = 'Buat Akun Baru';
     }
 }
