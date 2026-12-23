@@ -135,6 +135,10 @@
                             <span id="dash-status-text">Belum ada makanan yang dicatat hari ini.</span>
                             <span class="font-bold text-slate-900">Sisa: <span id="dash-remaining">2000 kkal</span></span>
                         </div>
+                        <div class="flex items-center justify-between text-[11px] pt-2 border-t border-slate-100 text-slate-500">
+                            <span>🔥 Kalori Terbakar (Olahraga): <strong id="dash-burned" class="text-orange-600">0 kkal</strong></span>
+                            <span>Netto: <strong id="dash-net-cal" class="text-slate-900">0 kkal</strong></span>
+                        </div>
                     </div>
 
                     <div class="rounded-3xl bg-white border border-slate-200 p-6 shadow-sm space-y-3.5">
@@ -246,6 +250,33 @@
                         </div>
                         <div id="food-log-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
                     </div>
+                </div>
+
+                <!-- Aktivitas Olahraga Hari Ini (Kalori Terbakar) -->
+                <div class="rounded-3xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-bold text-slate-900">🔥 Aktivitas Olahraga Hari Ini</h3>
+                            <p class="text-[11px] text-slate-500">Catat olahraga untuk menambah kalori terbakar & sisa kalori harianmu.</p>
+                        </div>
+                        <span id="workout-total-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-orange-100 text-orange-700 border border-orange-200">0 kkal terbakar</span>
+                    </div>
+                    <form onsubmit="addWorkoutLog(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                        <select id="workout-type" class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-900 focus:bg-white focus:border-lime-500 focus:outline-none">
+                            <option value="walk">🚶 Jalan Kaki Santai (~3.5 MET)</option>
+                            <option value="brisk">🏃‍♂️ Jalan Cepat (~4.5 MET)</option>
+                            <option value="jog">🏃 Jogging / Lari Ringan (~7.0 MET)</option>
+                            <option value="run">⚡ Lari Cepat (~9.8 MET)</option>
+                            <option value="gym">🏋️ Latihan Beban / Gym (~5.0 MET)</option>
+                            <option value="hiit">🔥 HIIT / Kardio Intens (~8.0 MET)</option>
+                            <option value="cycle">🚴 Bersepeda (~6.0 MET)</option>
+                            <option value="swim">🏊 Renang (~7.0 MET)</option>
+                            <option value="badminton">🏸 Badminton / Futsal (~6.5 MET)</option>
+                        </select>
+                        <input type="number" id="workout-duration" min="5" max="300" value="30" placeholder="Durasi (menit)" required class="px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold text-slate-900 focus:bg-white focus:border-lime-500 focus:outline-none">
+                        <button type="submit" class="px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs transition-all">+ Catat Olahraga</button>
+                    </form>
+                    <div id="workout-log-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
                 </div>
 
                 <!-- Kalkulator Kalori -->
