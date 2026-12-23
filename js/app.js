@@ -581,6 +581,12 @@ function renderFoodLog() {
 function updateDashboard() {
     const totals = appState.foods.reduce((acc, f) => {
         acc.cal += Number(f.cal) || 0;
+        acc.pro += Number(f.pro) || 0;
+        acc.carb += Number(f.carb) || 0;
+        acc.fat += Number(f.fat) || 0;
+        return acc;
+    }, { cal: 0, pro: 0, carb: 0, fat: 0 });
+
     const workouts = Array.isArray(appState.workouts) ? appState.workouts : [];
     const totalBurned = workouts.reduce((sum, w) => sum + (Number(w.burned) || 0), 0);
     const netCal = Math.max(0, totals.cal - totalBurned);
