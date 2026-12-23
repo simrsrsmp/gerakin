@@ -546,6 +546,33 @@ function updateDashboard() {
     if (cBar) cBar.style.width = `${Math.min(100, (totals.carb / (appState.targetCarb || 1)) * 100)}%`;
     if (fBar) fBar.style.width = `${Math.min(100, (totals.fat / (appState.targetFat || 1)) * 100)}%`;
 
+    // Rekomendasi pintar berdasarkan makro yang paling kurang
+    const recEl = document.getElementById('dash-macro-rec-text');
+    if (recEl) {
+        const proRem = Math.max(0, Math.round((appState.targetPro || 1) - totals.pro));
+        const carbRem = Math.max(0, Math.round((appState.targetCarb || 1) - totals.carb));
+        const fatRem = Math.max(0, Math.round((appState.targetFat || 1) - totals.fat));
+
+        const proPct = totals.pro / (appState.targetPro || 1);
+        const carbPct = totals.carb / (appState.targetCarb || 1);
+        const fatPct = totals.fat / (appState.targetFat || 1);
+
+        if (appState.foods.length === 0) {
+            recEl.innerHTML = 'Catat makananmu dulu untuk melihat saran pemenuhan <span class="font-semibold text-blue-700">protein</span>, <span class="font-semibold text-amber-700">karbo</span>, atau <span class="font-semibold text-rose-700">lemak</span>.';
+        } else if (proPct >= 0.9 && carbPct >= 0.9 && fatPct >= 0.9) {
+            recEl.innerHTML = '🎉 <strong class="text-lime-700">Mantap!</strong> Semua target makro hari ini sudah hampir/telah terpenuhi dengan baik.';
+        } else {
+            const gaps = [
+                { key: 'Protein', rem: proRem, pct: proPct, cls: 'text-blue-700', foods: 'dada ayam, telur rebus, ikan kembung, tahu/tempe, atau whey protein' },
+                { key: 'Karbohidrat', rem: carbRem, pct: carbPct, cls: 'text-amber-700', foods: 'nasi putih/merah, oatmeal, pisang, ubi, atau kentang rebus' },
+                { key: 'Lemak', rem: fatRem, pct: fatPct, cls: 'text-rose-700', foods: 'alpukat, kacang-kacangan, kuning telur, atau minyak zaitun' }
+            ].sort((a, b) => a.pct - b.pct);
+
+            const top = gaps[0];
+            recEl.innerHTML = `Kurang <strong class="${top.cls}">${top.rem}g ${top.key}</strong>. Coba tambah: ${top.foods}.`;
+        }
+    }
+
     let statusCls = 'bg-lime-50 border-lime-300 text-lime-900';
     let icon = '✅', title = 'Status Aman', desc = `Asupanmu masih aman, lanjutkan! Sisa kalori harianmu masih ${Math.max(0, remaining)} kkal (${Math.max(0, 100 - rawPct)}% tersisa).`;
     if (rawPct > 100) {
