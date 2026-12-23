@@ -275,18 +275,21 @@ function populateQuickFoodSelect() {
     const sel = document.getElementById('quick-food-select');
     if (!sel) return;
     if (typeof indonesianFoods === 'undefined' || !Array.isArray(indonesianFoods) || indonesianFoods.length === 0) {
-        sel.innerHTML = `<option value="">Data makanan belum dimuat (cek js/data.js)</option>`;
-        return;
+        return; // Tetap pakai daftar default yang sudah ada di index.html
     }
     sel.innerHTML = indonesianFoods.map((f, i) =>
-        `<option value="${i}">${f.name} — ${f.cal} kkal (P:${f.pro}g K:${f.carb}g L:${f.fat}g)</option>`
+        `<option value="${i}">${f.name} — ${f.cal} kkal</option>`
     ).join('');
 }
 
 function addQuickFood() {
     const idx = parseInt(document.getElementById('quick-food-select').value, 10);
-    const food = indonesianFoods[idx];
-    if (!food) return;
+    const list = (typeof indonesianFoods !== 'undefined' && Array.isArray(indonesianFoods)) ? indonesianFoods : [];
+    const food = list[idx];
+    if (!food) {
+        showToast('Pastikan file js/data.js sudah ter-upload!', 'error');
+        return;
+    }
     appState.foods.unshift({ id: Date.now(), ...food });
     saveState();
     renderFoodLog();
