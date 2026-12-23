@@ -335,11 +335,36 @@ function getFoodsList() {
 
 function populateQuickFoodSelect() {
     const sel = document.getElementById('quick-food-select');
-    if (!sel) return;
+    const manualSel = document.getElementById('manual-food-preset');
     const foods = getFoodsList();
-    sel.innerHTML = foods.map((f, i) =>
-        `<option value="${i}">${f.name} — ${f.cal} kkal</option>`
-    ).join('');
+    if (sel) {
+        sel.innerHTML = foods.map((f, i) =>
+            `<option value="${i}">${f.name} — ${f.cal} kkal</option>`
+        ).join('');
+    }
+    if (manualSel) {
+        manualSel.innerHTML = `<option value="">— Ketik sendiri / Pilih makanan —</option>` +
+            foods.map((f, i) => `<option value="${i}">${f.name}</option>`).join('');
+    }
+}
+
+function updateManualFoodAutoCalc() {
+    const sel = document.getElementById('manual-food-preset');
+    const qtyEl = document.getElementById('manual-food-qty');
+    if (!sel || !qtyEl) return;
+
+    const idx = sel.value;
+    if (idx === '') return;
+
+    const food = getFoodsList()[parseInt(idx, 10)];
+    if (!food) return;
+
+    const qty = Math.max(0.25, parseFloat(qtyEl.value) || 1);
+    document.getElementById('food-name').value = qty === 1 ? food.name : `${food.name} (×${qty})`;
+    document.getElementById('food-cal').value = Math.round(food.cal * qty);
+    document.getElementById('food-pro').value = Number((food.pro * qty).toFixed(1));
+    document.getElementById('food-carb').value = Number((food.carb * qty).toFixed(1));
+    document.getElementById('food-fat').value = Number((food.fat * qty).toFixed(1));
 }
 
 function addQuickFood() {
