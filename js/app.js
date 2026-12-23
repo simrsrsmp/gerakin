@@ -367,6 +367,67 @@ function updateManualFoodAutoCalc() {
     document.getElementById('food-fat').value = Number((food.fat * qty).toFixed(1));
 }
 
+async function estimateManualFoodWithAI() {
+    const nameInput = document.getElementById('food-name');
+    const qtyEl = document.getElementById('manual-food-qty');
+    const btn = document.getElementById('btn-auto-estimate-manual');
+    const foodName = nameInput?.value.trim() || '';
+    const qty = Math.max(0.25, parseFloat(qtyEl?.value) || 1);
+
+    if (!foodName) {
+        showToast('Ketik nama makanannya dulu ya bre!', 'error');
+        nameInput?.focus();
+        return;
+    }
+
+    const apiKey = (localStorage.getItem('gerakin_gemini_key') || appState.geminiApiKey || '').trim();
+    if (!apiKey) {
+        showToast('Isi API Key Gemini dulu di menu Scan Foto Makanan di atas!', 'error');
+        return;
+    }
+
+    const originalText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Menghitung...';
+
+    try {
+        const prompt = `Estimasi nutrisi makanan Indonesia/umum ini: "${foodName}" sebanyak ${qty} porsi standar. Kembalikan JSON saja tanpa markdown dengan format: {"calories":angka,"protein":angka,"carbs":angka,"fat":angka}.`;
+        const modelsToTry = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.5-flash'];
+        let res = null;
+
+        for (const model of modelsToTry) {
+            res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: { responseMimeType: 'application/json' }
+                })
+            });
+            if (res.ok) break;
+            if (res.status !== 503 && res.status !== 404) break;
+        }
+
+        if (!res || !res.ok) throw new Error(`Status ${res?.status || 'Error'}`);
+
+        const data = await res.json();
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        const parsed = JSON.parse(rawText);
+
+        document.getElementById('food-cal').value = Math.round(parsed.calories || 0);
+        document.getElementById('food-pro').value = Number((parsed.protein || 0).toFixed(1));
+        document.getElementById('food-carb').value = Number((parsed.carbs || 0).toFixed(1));
+        document.getElementById('food-fat').value = Number((parsed.fat || 0).toFixed(1));
+        showToast(`Kalori "${foodName}" (×${qty}) berhasil dihitung otomatis!`);
+    } catch (err) {
+        console.error('Manual AI estimate error:', err);
+        showToast('Gagal menghitung otomatis, coba lagi sebentar lagi ya.', 'error');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+    }
+}
+
 function addQuickFood() {
     const sel = document.getElementById('quick-food-select');
     const idx = parseInt(sel ? sel.value : '0', 10);
