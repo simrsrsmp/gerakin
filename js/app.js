@@ -680,14 +680,14 @@ async function analyzeFoodWithAI() {
             body: JSON.stringify({
                 contents: [{
                     parts: [
-                        { text: prompt },
-                        { inlineData: { mimeType: selectedFoodImageMime, data: selectedFoodImageBase64 } }
-                    ]
-                }],
-                generationConfig: { responseMimeType: 'application/json' }
-            })
-        });
-        if (!res.ok) throw new Error(`Status ${res.status}`);
+        if (!res.ok) {
+            let errDetail = `Status ${res.status}`;
+            try {
+                const errJson = await res.json();
+                if (errJson?.error?.message) errDetail += `: ${errJson.error.message}`;
+            } catch (_) {}
+            throw new Error(errDetail);
+        }
         const data = await res.json();
         const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
         const parsed = JSON.parse(rawText);
