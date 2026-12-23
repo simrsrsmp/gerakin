@@ -691,6 +691,10 @@ function filterEquipment(eq) {
 function renderExercises() {
     const grid = document.getElementById('exercise-grid');
     if (!grid) return;
+    if (typeof exercisesData === 'undefined' || !Array.isArray(exercisesData) || exercisesData.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">File <strong>js/data.js</strong> belum terbaca. Pastikan file <code>data.js</code> ada di dalam folder <code>js/</code> dan sudah di-upload ke GitHub/Vercel.</div>`;
+        return;
+    }
     const filtered = exercisesData.filter(ex => {
         const matchMuscle = activeMuscle === 'Semua' || ex.group === activeMuscle;
         const matchEq = activeEquipment === 'Semua Alat' || ex.equipmentCat === activeEquipment;
@@ -760,6 +764,10 @@ function closeExerciseModal() {
 function renderDietCards() {
     const grid = document.getElementById('diet-cards-grid');
     if (!grid) return;
+    if (typeof dietMethods === 'undefined' || !Array.isArray(dietMethods) || dietMethods.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">File <strong>js/data.js</strong> belum terbaca.</div>`;
+        return;
+    }
     grid.innerHTML = dietMethods.map(d => `
         <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 flex flex-col justify-between space-y-3">
             <div>
