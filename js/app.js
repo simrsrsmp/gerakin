@@ -486,6 +486,11 @@ function clearGeminiApiKey() {
     showToast('API Key dihapus.');
 }
 
+function toggleApiKeyPanel() {
+    const panel = document.getElementById('ai-apikey-panel');
+    if (panel) panel.classList.toggle('hidden');
+}
+
 function handleFoodImageSelect(event) {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -674,6 +679,108 @@ function addAIFoodToLog() {
 const muscleGroups = ['Semua', 'Dada', 'Punggung', 'Kaki', 'Bahu', 'Lengan', 'Perut'];
 const equipmentGroups = ['Semua Alat', 'Barbell', 'Dumbbell', 'Mesin/Cable', 'Bodyweight'];
 
+const FALLBACK_EXERCISES = [
+    {
+        id: 1, name: "Push Up", group: "Dada", level: "Pemula",
+        equipmentCat: "Bodyweight", equipment: "Tanpa Alat (Matras Opsional)",
+        setup: "Cari area lantai yang rata dan tidak licin.",
+        target: "Dada (Pectoralis), Bahu Depan, Trisep, Core",
+        steps: [
+            "Posisikan telapak tangan sedikit lebih lebar dari bahu di lantai.",
+            "Luruskan badan dari kepala sampai tumit.",
+            "Turunkan dada perlahan dengan siku menekuk sekitar 45 derajat.",
+            "Dorong tubuh kembali ke posisi awal secara terkontrol."
+        ],
+        breathing: "Tarik napas saat turun, buang napas saat mendorong naik.",
+        mistakes: "Siku terlalu melebar (90 derajat) dan punggung melengkung."
+    },
+    {
+        id: 2, name: "Barbell Bench Press", group: "Dada", level: "Menengah",
+        equipmentCat: "Barbell", equipment: "Flat Bench + Barbell",
+        setup: "Atur tinggi rak barbel dan pastikan pengunci beban (collar) terpasang rapat.",
+        target: "Dada Tengah, Trisep, Bahu Depan",
+        steps: [
+            "Berbaring di bangku datar, mata tepat di bawah barbel.",
+            "Tarik bahu ke belakang dan ke bawah (retract scapula).",
+            "Turunkan barbel perlahan ke tengah dada, lalu dorong ke atas."
+        ],
+        breathing: "Tarik napas saat turun, buang napas saat mendorong naik.",
+        mistakes: "Memantulkan barbel di dada dan mengangkat pinggul dari bangku."
+    },
+    {
+        id: 4, name: "Lat Pulldown", group: "Punggung", level: "Pemula",
+        equipmentCat: "Mesin/Cable", equipment: "Lat Pulldown Machine",
+        setup: "Atur bantalan paha agar menekan paha dengan pas.",
+        target: "Sayap Punggung (Lats), Biseps",
+        steps: [
+            "Pegang bar sedikit lebih lebar dari bahu.",
+            "Tarik bar ke arah dada atas sambil membusungkan dada.",
+            "Kembalikan bar ke atas secara perlahan."
+        ],
+        breathing: "Buang napas saat menarik, tarik napas saat kembali ke atas.",
+        mistakes: "Mengayunkan badan terlalu jauh ke belakang."
+    },
+    {
+        id: 7, name: "Bodyweight / Barbell Squat", group: "Kaki", level: "Pemula",
+        equipmentCat: "Barbell", equipment: "Squat Rack + Barbell / Tanpa Alat",
+        setup: "Kaki selebar bahu, jari kaki sedikit menghadap ke luar.",
+        target: "Paha Depan (Quadriceps), Bokong (Glutes), Core",
+        steps: [
+            "Jaga dada tetap tegak, dorong pinggul ke belakang seperti mau duduk.",
+            "Turun hingga paha sejajar lantai.",
+            "Dorong kembali ke atas melalui tumit."
+        ],
+        breathing: "Tarik napas saat turun, buang napas saat berdiri kembali.",
+        mistakes: "Lutut masuk ke dalam (knee valgus) dan tumit terangkat."
+    },
+    {
+        id: 10, name: "Dumbbell Shoulder Press", group: "Bahu", level: "Pemula",
+        equipmentCat: "Dumbbell", equipment: "Adjustable Bench + Dumbbell",
+        setup: "Atur sandaran bangku hampir tegak (80–85 derajat).",
+        target: "Bahu Depan & Samping, Trisep",
+        steps: [
+            "Duduk tegak, pegang dumbbell sejajar telinga.",
+            "Dorong lurus ke atas hingga lengan hampir lurus.",
+            "Turunkan perlahan kembali ke posisi semula."
+        ],
+        breathing: "Buang napas saat mendorong naik, tarik napas saat turun.",
+        mistakes: "Punggung bawah terlalu melengkung ke depan."
+    },
+    {
+        id: 12, name: "Dumbbell Bicep Curl", group: "Lengan", level: "Pemula",
+        equipmentCat: "Dumbbell", equipment: "Sepasang Dumbbell",
+        setup: "Berdiri tegak di depan cermin agar siku mudah dikontrol.",
+        target: "Lengan Depan (Biceps)",
+        steps: [
+            "Kunci siku tetap menempel di samping badan.",
+            "Angkat dumbbell ke arah bahu, rasakan kontraksi biseps.",
+            "Turunkan perlahan kembali ke posisi awal."
+        ],
+        breathing: "Buang napas saat mengangkat, tarik napas saat turun.",
+        mistakes: "Mengayunkan punggung/pinggul untuk membantu beban."
+    },
+    {
+        id: 14, name: "Plank", group: "Perut", level: "Pemula",
+        equipmentCat: "Bodyweight", equipment: "Matras Yoga / Lantai",
+        setup: "Gelar matras agar siku nyaman menahan beban.",
+        target: "Otot Perut Dalam (Core), Punggung Bawah",
+        steps: [
+            "Posisikan siku tepat di bawah bahu.",
+            "Luruskan kaki dan kencangkan perut serta bokong.",
+            "Tahan posisi lurus selama 30–60 detik."
+        ],
+        breathing: "Bernapaslah dengan teratur, jangan menahan napas.",
+        mistakes: "Pinggul melorot ke bawah atau naik terlalu tinggi."
+    }
+];
+
+function getExercisesList() {
+    if (typeof exercisesData !== 'undefined' && Array.isArray(exercisesData) && exercisesData.length > 0) {
+        return exercisesData;
+    }
+    return FALLBACK_EXERCISES;
+}
+
 function renderMuscleFilters() {
     const container = document.getElementById('muscle-filters');
     if (!container) return;
@@ -713,11 +820,8 @@ function filterEquipment(eq) {
 function renderExercises() {
     const grid = document.getElementById('exercise-grid');
     if (!grid) return;
-    if (typeof exercisesData === 'undefined' || !Array.isArray(exercisesData) || exercisesData.length === 0) {
-        grid.innerHTML = `<div class="col-span-full text-center py-8 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">File <strong>js/data.js</strong> belum terbaca. Pastikan file <code>data.js</code> ada di dalam folder <code>js/</code> dan sudah di-upload ke GitHub/Vercel.</div>`;
-        return;
-    }
-    const filtered = exercisesData.filter(ex => {
+    const list = getExercisesList();
+    const filtered = list.filter(ex => {
         const matchMuscle = activeMuscle === 'Semua' || ex.group === activeMuscle;
         const matchEq = activeEquipment === 'Semua Alat' || ex.equipmentCat === activeEquipment;
         return matchMuscle && matchEq;
@@ -733,20 +837,20 @@ function renderExercises() {
     }
 
     grid.innerHTML = filtered.map(ex => `
-        <button onclick="openExerciseModal(${ex.id})" class="text-left p-5 rounded-2xl bg-slate-900 border border-slate-800 hover:border-lime-400/60 hover:-translate-y-0.5 transition-all group flex flex-col justify-between h-full">
+        <button onclick="openExerciseModal(${ex.id})" class="text-left p-5 rounded-2xl bg-white border border-slate-200 hover:border-lime-500 hover:-translate-y-0.5 transition-all group flex flex-col justify-between h-full shadow-sm">
             <div>
                 <div class="flex items-center justify-between gap-2 mb-2.5">
-                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-lime-400/15 text-lime-400">${ex.group}</span>
-                    <span class="text-[11px] text-slate-400 font-medium">${ex.level}</span>
+                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-lime-100 text-lime-800">${ex.group}</span>
+                    <span class="text-[11px] text-slate-500 font-medium">${ex.level}</span>
                 </div>
-                <h3 class="text-base font-bold text-white group-hover:text-lime-400 transition-colors mb-1.5">${ex.name}</h3>
-                <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-800/90 text-slate-200 border border-slate-700/80 mb-2">
+                <h3 class="text-base font-bold text-slate-900 group-hover:text-lime-700 transition-colors mb-1.5">${ex.name}</h3>
+                <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 mb-2">
                     <span>🏋️</span>
                     <span>${ex.equipment}</span>
                 </div>
-                <p class="text-xs text-slate-400 line-clamp-2">${ex.target}</p>
+                <p class="text-xs text-slate-500 line-clamp-2">${ex.target}</p>
             </div>
-            <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs font-semibold text-slate-300 group-hover:text-lime-400">
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-600 group-hover:text-lime-700">
                 <span>Alat, setting & video tutorial</span>
                 <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
             </div>
@@ -755,7 +859,7 @@ function renderExercises() {
 }
 
 function openExerciseModal(id) {
-    const ex = exercisesData.find(item => item.id === id);
+    const ex = getExercisesList().find(item => item.id === id);
     if (!ex) return;
 
     document.getElementById('modal-ex-group').textContent = ex.group;
