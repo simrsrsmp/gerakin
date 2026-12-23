@@ -1086,19 +1086,19 @@ function switchAuthTab(mode) {
 }
 
 // ================= INIT =================
-window.onload = function() {
-    setGreeting();
-    loadSavedGeminiKey();
-    renderQuickChecklist();
-    populateCalcForm();
-    populateProfileView();
-    populateQuickFoodSelect();
-    renderFoodLog();
-    updateDashboard();
-    renderMuscleFilters();
-    renderEquipmentFilters();
-    renderExercises();
-    renderDietCards();
+function initGerakInApp() {
+    try { setGreeting(); } catch (e) { console.error(e); }
+    try { loadSavedGeminiKey(); } catch (e) { console.error(e); }
+    try { renderQuickChecklist(); } catch (e) { console.error(e); }
+    try { populateCalcForm(); } catch (e) { console.error(e); }
+    try { populateProfileView(); } catch (e) { console.error(e); }
+    try { populateQuickFoodSelect(); } catch (e) { console.error(e); }
+    try { renderFoodLog(); } catch (e) { console.error(e); }
+    try { updateDashboard(); } catch (e) { console.error(e); }
+    try { renderMuscleFilters(); } catch (e) { console.error(e); }
+    try { renderEquipmentFilters(); } catch (e) { console.error(e); }
+    try { renderExercises(); } catch (e) { console.error(e); }
+    try { renderDietCards(); } catch (e) { console.error(e); }
 
     document.getElementById('science-modal')?.addEventListener('click', (e) => {
         if (e.target.id === 'science-modal') closeScienceModal();
@@ -1112,7 +1112,12 @@ window.onload = function() {
 
     if (window.isUserLoggedIn && !appState.onboarded) {
         const obModal = document.getElementById('onboarding-modal');
-        obModal.classList.remove('hidden');
-        obModal.classList.add('flex');
+        if (obModal) {
+            obModal.classList.remove('hidden');
+            obModal.classList.add('flex');
+        }
     }
-};
+}
+
+document.addEventListener('DOMContentLoaded', initGerakInApp);
+window.onload = initGerakInApp;
