@@ -274,15 +274,22 @@ function submitOnboarding(e) {
 function populateQuickFoodSelect() {
     const sel = document.getElementById('quick-food-select');
     if (!sel) return;
+    if (typeof indonesianFoods === 'undefined' || !Array.isArray(indonesianFoods) || indonesianFoods.length === 0) {
+        return; // Tetap pakai daftar default yang sudah ada di index.html
+    }
     sel.innerHTML = indonesianFoods.map((f, i) =>
-        `<option value="${i}">${f.name} — ${f.cal} kkal (P:${f.pro}g K:${f.carb}g L:${f.fat}g)</option>`
+        `<option value="${i}">${f.name} — ${f.cal} kkal</option>`
     ).join('');
 }
 
 function addQuickFood() {
     const idx = parseInt(document.getElementById('quick-food-select').value, 10);
-    const food = indonesianFoods[idx];
-    if (!food) return;
+    const list = (typeof indonesianFoods !== 'undefined' && Array.isArray(indonesianFoods)) ? indonesianFoods : [];
+    const food = list[idx];
+    if (!food) {
+        showToast('Pastikan file js/data.js sudah ter-upload!', 'error');
+        return;
+    }
     appState.foods.unshift({ id: Date.now(), ...food });
     saveState();
     renderFoodLog();
@@ -431,8 +438,24 @@ let selectedFoodImageBase64 = null;
 let selectedFoodImageMime = 'image/jpeg';
 const checklistState = {};
 
-function toggleApiKeyPanel() {
-    document.getElementById('ai-apikey-panel')?.classList.toggle('hidden');
+const FALLBACK_FOODS = [
+    { name: "Nasi Putih (1 centong / 100g)", cal: 130, pro: 2.7, carb: 28, fat: 0.3 },
+    { name: "Dada Ayam Bakar/Rebus (100g)", cal: 165, pro: 31, carb: 0, fat: 3.6 },
+    { name: "Telur Rebus (1 butir)", cal: 78, pro: 6.3, carb: 0.6, fat: 5.3 },
+    { name: "Tempe Goreng / Bacem (2 potong)", cal: 160, pro: 9, carb: 10, fat: 9 },
+    { name: "Tahu Rebus / Kukus (2 potong)", cal: 80, pro: 8, carb: 2, fat: 4.5 },
+    { name: "Ikan Kembung Bakar (1 ekor)", cal: 170, pro: 22, carb: 0, fat: 9 },
+    { name: "Sayur Bening / Tumis Sayur", cal: 55, pro: 2.5, carb: 7, fat: 2 },
+    { name: "Sambal (1 sdm)", cal: 25, pro: 0.5, carb: 3, fat: 1.5 },
+    { name: "Pisang Ambon (1 buah sedang)", cal: 105, pro: 1.3, carb: 27, fat: 0.4 },
+    { name: "Kopi Susu Gula Aren (1 cup)", cal: 180, pro: 3, carb: 24, fat: 8 }
+];
+
+function getFoodsList() {
+    if (typeof indonesianFoods !== 'undefined' && Array.isArray(indonesianFoods) && indonesianFoods.length > 0) {
+        return indonesianFoods;
+    }
+    return FALLBACK_FOODS;
 }
 
 function loadSavedGeminiKey() {
@@ -514,18 +537,19 @@ function openQuickChecklistMode(noticeText) {
 function renderQuickChecklist() {
     const container = document.getElementById('quick-checklist-items');
     if (!container) return;
-    container.innerHTML = indonesianFoods.slice(0, 10).map((f, i) => {
+    const foods = getFoodsList();
+    container.innerHTML = foods.slice(0, 10).map((f, i) => {
         const qty = checklistState[i] || 0;
         return `
-            <div class="p-2.5 rounded-xl bg-slate-900 border ${qty > 0 ? 'border-lime-400/60' : 'border-slate-800'} flex items-center justify-between gap-2 text-xs">
+            <div class="p-2.5 rounded-xl bg-white border ${qty > 0 ? 'border-lime-500 ring-1 ring-lime-400/50' : 'border-slate-200'} flex items-center justify-between gap-2 text-xs shadow-sm">
                 <div class="min-w-0">
-                    <p class="font-semibold text-white truncate">${f.name}</p>
-                    <p class="text-[10px] text-slate-400">${f.cal} kkal</p>
+                    <p class="font-semibold text-slate-900 truncate">${f.name}</p>
+                    <p class="text-[10px] text-slate-500">${f.cal} kkal</p>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="adjustChecklistQty(${i}, -1)" class="w-6 h-6 rounded-lg bg-slate-800 text-slate-300 font-bold">-</button>
-                    <span class="w-4 text-center font-bold text-lime-400">${qty}</span>
-                    <button type="button" onclick="adjustChecklistQty(${i}, 1)" class="w-6 h-6 rounded-lg bg-lime-400 text-slate-950 font-bold">+</button>
+                    <button type="button" onclick="adjustChecklistQty(${i}, -1)" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">-</button>
+                    <span class="w-4 text-center font-bold text-lime-700">${qty}</span>
+                    <button type="button" onclick="adjustChecklistQty(${i}, 1)" class="w-6 h-6 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold">+</button>
                 </div>
             </div>
         `;
@@ -545,8 +569,9 @@ function resetQuickChecklist() {
 
 function updateChecklistTotals() {
     let cal = 0, pro = 0, carb = 0, fat = 0;
+    const foods = getFoodsList();
     Object.entries(checklistState).forEach(([idx, qty]) => {
-        const f = indonesianFoods[idx];
+        const f = foods[idx];
         if (!f || !qty) return;
         cal += f.cal * qty;
         pro += f.pro * qty;
@@ -562,8 +587,9 @@ function updateChecklistTotals() {
 
 function addChecklistToLog() {
     let added = 0;
+    const foods = getFoodsList();
     Object.entries(checklistState).forEach(([idx, qty]) => {
-        const f = indonesianFoods[idx];
+        const f = foods[idx];
         if (!f || !qty) return;
         appState.foods.unshift({
             id: Date.now() + Number(idx),
@@ -687,6 +713,10 @@ function filterEquipment(eq) {
 function renderExercises() {
     const grid = document.getElementById('exercise-grid');
     if (!grid) return;
+    if (typeof exercisesData === 'undefined' || !Array.isArray(exercisesData) || exercisesData.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">File <strong>js/data.js</strong> belum terbaca. Pastikan file <code>data.js</code> ada di dalam folder <code>js/</code> dan sudah di-upload ke GitHub/Vercel.</div>`;
+        return;
+    }
     const filtered = exercisesData.filter(ex => {
         const matchMuscle = activeMuscle === 'Semua' || ex.group === activeMuscle;
         const matchEq = activeEquipment === 'Semua Alat' || ex.equipmentCat === activeEquipment;
@@ -756,6 +786,10 @@ function closeExerciseModal() {
 function renderDietCards() {
     const grid = document.getElementById('diet-cards-grid');
     if (!grid) return;
+    if (typeof dietMethods === 'undefined' || !Array.isArray(dietMethods) || dietMethods.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">File <strong>js/data.js</strong> belum terbaca.</div>`;
+        return;
+    }
     grid.innerHTML = dietMethods.map(d => `
         <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 flex flex-col justify-between space-y-3">
             <div>
