@@ -550,6 +550,7 @@ function showAIState(state) {
 function openQuickChecklistMode(noticeText) {
     const notice = document.getElementById('ai-checklist-notice');
     if (notice && noticeText) notice.textContent = noticeText;
+    renderQuickChecklist();
     showAIState('checklist');
 }
 
@@ -671,7 +672,7 @@ async function analyzeFoodWithAI() {
         showToast('Analisis foto selesai!');
     } catch (err) {
         console.error('AI Scan error:', err);
-        openQuickChecklistMode(`Gagal memanggil AI (${err.message}). Kamu tetap bisa hitung cepat pakai Checklist Porsi Indonesia di bawah ini!`);
+        openQuickChecklistMode(`Gagal memanggil AI (${err.message}). Jika muncul Status 403, pastikan API Key dibuat baru di aistudio.google.com/apikey tanpa pembatasan domain. Kamu tetap bisa hitung cepat pakai Checklist Porsi Indonesia di bawah ini!`);
     }
 }
 
