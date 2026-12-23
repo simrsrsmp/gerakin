@@ -680,6 +680,13 @@ async function analyzeFoodWithAI() {
             body: JSON.stringify({
                 contents: [{
                     parts: [
+                        { text: prompt },
+                        { inlineData: { mimeType: selectedFoodImageMime, data: selectedFoodImageBase64 } }
+                    ]
+                }],
+                generationConfig: { responseMimeType: 'application/json' }
+            })
+        });
         if (!res.ok) {
             let errDetail = `Status ${res.status}`;
             try {
