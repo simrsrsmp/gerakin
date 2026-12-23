@@ -92,6 +92,20 @@ function switchTab(tabName) {
     const badge = document.getElementById('mobile-header-badge');
     const labels = { beranda: 'Beranda', kalori: 'Kalori & Makan', gym: 'Panduan Gym', diet: 'Metode Diet', profil: 'Profil Saya' };
     if (badge) badge.textContent = labels[tabName] || 'Beranda';
+
+    // Paksa render ulang saat tab dibuka agar tidak pernah kosong
+    if (tabName === 'gym') {
+        renderMuscleFilters();
+        renderEquipmentFilters();
+        renderExercises();
+    } else if (tabName === 'diet') {
+        renderDietCards();
+    } else if (tabName === 'kalori') {
+        populateQuickFoodSelect();
+        renderQuickChecklist();
+        renderFoodLog();
+    }
+
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -787,8 +801,8 @@ function renderMuscleFilters() {
     container.innerHTML = muscleGroups.map(g => {
         const isActive = g === activeMuscle;
         const cls = isActive 
-            ? 'bg-lime-400 text-slate-950 font-bold border-lime-400' 
-            : 'bg-slate-950 text-slate-300 font-semibold border-slate-800 hover:border-slate-700';
+            ? 'bg-lime-400 text-slate-950 font-bold border-lime-400 shadow-sm' 
+            : 'bg-white text-slate-700 font-semibold border-slate-200 hover:border-lime-400';
         return `<button onclick="filterMuscle('${g}')" class="shrink-0 px-3.5 py-2 rounded-xl border text-xs transition-all ${cls}">${g}</button>`;
     }).join('');
 }
@@ -799,8 +813,8 @@ function renderEquipmentFilters() {
     container.innerHTML = equipmentGroups.map(eq => {
         const isActive = eq === activeEquipment;
         const cls = isActive 
-            ? 'bg-lime-400/20 text-lime-400 font-bold border-lime-400/50' 
-            : 'bg-slate-950 text-slate-400 font-semibold border-slate-800 hover:border-slate-700';
+            ? 'bg-lime-100 text-lime-800 font-bold border-lime-400' 
+            : 'bg-white text-slate-600 font-semibold border-slate-200 hover:border-slate-300';
         return `<button onclick="filterEquipment('${eq}')" class="shrink-0 px-3.5 py-1.5 rounded-xl border text-xs transition-all ${cls}">${eq}</button>`;
     }).join('');
 }
